@@ -1,0 +1,15 @@
+<!-- filepath: /home/agnig/documents/rover_ws/src/master/package.xml -->
+<package format="2">
+  <name>master</name>
+  <version>0.0.0</version>
+  <description>TODO: Package description</description>
+  <maintainer email="your_email@example.com">your_name</maintainer>
+  <license>TODO: License declaration</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>urt_interfaces</depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

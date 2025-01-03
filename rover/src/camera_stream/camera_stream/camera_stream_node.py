@@ -4,14 +4,22 @@ from rclpy.node import Node
 from flask import Flask, render_template, Response
 from threading import Thread
 from urt_interfaces.msg import RoverComms
+import json
+import time
+import os
+from ament_index_python.packages import get_package_share_directory
 
-# Flask app for video streaming
-app = Flask(__name__)
+
+package_share_dir = get_package_share_directory('camera_stream')
+app = Flask(__name__, template_folder=os.path.join(package_share_dir, 'templates'))
 
 class VideoCamera:
-    def __init__(self, camera_id):
+    def __init__(self, camera_id, width=640, height=480, fps=15):
         self.video = cv2.VideoCapture(camera_id)
-        
+        self.video.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+        self.video.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+        self.video.set(cv2.CAP_PROP_FPS, fps)
+
     def __del__(self):
         self.video.release()
 
@@ -32,10 +40,15 @@ def gen(camera):
         if frame is not None:
             yield (b'--frame\r\n'
                    b'Content-Type: image/jpeg\r\n\r\n' + frame + b'\r\n\r\n')
+        time.sleep(1 / camera.video.get(cv2.CAP_PROP_FPS))
 
 @app.route('/video_feed/<int:camera_id>')
 def video_feed(camera_id):
-    return Response(gen(VideoCamera(camera_id)),
+     # Set desired resolution and frame rate
+    width = 320
+    height = 240
+    fps = 30
+    return Response(gen(VideoCamera(camera_id, width, height, fps)),
                     mimetype='multipart/x-mixed-replace; boundary=frame')
 
 class CameraStreamerNode(Node):
@@ -49,6 +62,20 @@ class CameraStreamerNode(Node):
         self.camera_ids_start = []  # List of camera IDs to stream
         self.camera_ids_stop = []   # List of camera IDs to stop streaming
         self.flask_threads = {}     # keep track of threads for each camera
+
+        self.available_camera_ids = self.detect_available_cameras()
+
+        for i, camera_id in enumerate(self.available_camera_ids):
+            self.start_flask_server(camera_id, port=5000+i)
+
+    def detect_available_cameras(self, max_cameras=10):
+        available_cameras = []
+        for camera_id in range(max_cameras):
+            cap = cv2.VideoCapture(camera_id)
+            if cap.isOpened():
+                available_cameras.append(camera_id)
+                cap.release()
+        return available_cameras
 
     def state_callback(self, msg):
         if msg.message_type != RoverComms.PERCEPTION:
@@ -83,6 +110,9 @@ class CameraStreamerNode(Node):
         if camera_id in self.flask_threads and self.flask_threads[camera_id].is_alive():
             return
 
+        if camera_id not in self.available_camera_ids:
+            self.available_camera_ids.append(camera_id)
+
         thread = Thread(target=self.run_flask, args=(port,), daemon=True)
         self.flask_threads[camera_id] = thread
         thread.start()
@@ -95,11 +125,11 @@ class CameraStreamerNode(Node):
     def publish_log(self):
         log_msg = RoverComms()
         log_msg.message_type = RoverComms.HEALTH
-        log_msg.json_data = {
+        log_msg.json_data = json.dumps({
             'origin': 'rover_camera_streamer',
             'camera_ids_on': self.camera_ids_start,
             'camera_ids_off': self.camera_ids_stop,
-        }
+        })
         self.logs_pub.publish(log_msg)
 
 def main(args=None):

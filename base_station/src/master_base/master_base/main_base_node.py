@@ -30,23 +30,19 @@ class UDPCommunication:
 class MasterBaseNode(Node):
     def __init__(self):
         super().__init__('master_base_node')
-        self.udp_comm = UDPCommunication('100.81.13.73', 2400, 2399)
+        self.udp_comm = UDPCommunication('100.81.13.37', 2400, 2399)
 
         self.subscription = self.create_subscription(
             RoverComms,
             '/assessments',
             self.listener_callback,
             10)
-
-        self.publisher = self.create_publisher(
-            RoverComms,
-            '/rover_state',
-            10)
         
         self.timer = self.create_timer(0.1, self.heartbeat_callback)
 
         self.udp_thread = threading.Thread(target=self.udp_listener)
         self.udp_thread.daemon = True
+        self.message_counts = {}
         self.udp_thread.start()
 
         self.received_udp_message = None
@@ -83,11 +79,9 @@ class MasterBaseNode(Node):
                 health_status = json.loads(self.received_udp_message.json_data)
                 if health_status["status"] == "critical":
                     self.get_logger().warn("Critical health status received")
-                    self.publish_state(self.received_udp_message)
         
         if self.received_assessment is not None:
-            self.udp_comm.send_message(self.received_assessment)
-            self.publish_state(self.received_assessment)
+            self.send_udp_message(self.received_assessment)
     
     def check_heartbeat(self):
         current_time = self.get_clock().now()
@@ -100,11 +94,15 @@ class MasterBaseNode(Node):
         msg.message_type = RoverComms.STATUS
         msg.json_data = json.dumps({"status": "active"})
         self.udp_comm.send_message(msg)
-
-    def publish_state(self, msg):
-        self.publisher.publish(msg)
-        self.get_logger().info(f"Published rover state: {msg}")
-
+    
+    def send_udp_message(self, msg):
+        msg_key = (msg.message_type, msg.json_data)
+        if msg_key not in self.message_counts:
+            self.message_counts = {}
+            self.message_counts[msg_key] = 0
+        if self.message_counts[msg_key] < 3:
+            self.udp_comm.send_message(msg)
+            self.message_counts[msg_key] += 1
 
 def main(args=None):
     rclpy.init(args=args)

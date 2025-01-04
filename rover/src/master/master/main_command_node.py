@@ -86,14 +86,14 @@ class MainCommandNode(Node):
 
         if self.received_log_message is not None:
             if self.received_log_message.message_type == RoverComms.HEALTH:
-                self.get_logger().info('Received health message')
                 health_status = json.loads(self.received_log_message.json_data)
-                if health_status['status'] == 'critical':
-                    self.get_logger().warn('Critical health status received')
-                    critical_message = RoverComms()
-                    critical_message.message_type = RoverComms.HEALTH
-                    critical_message.json_data = json.dumps({"status": "critical"})
-                    self.udp_comm.send_message(critical_message)
+                if 'status' in health_status:
+                    if health_status['status'] == 'critical':
+                        self.get_logger().warn('Critical health status received')
+                        critical_message = RoverComms()
+                        critical_message.message_type = RoverComms.HEALTH
+                        critical_message.json_data = json.dumps({"status": "critical"})
+                        self.udp_comm.send_message(critical_message)
 
         if self.received_udp_message is not None:
             if self.received_udp_message.message_type == RoverComms.COMMAND:
@@ -122,6 +122,10 @@ class MainCommandNode(Node):
             msg = json.loads(self.received_udp_message.json_data)
             if msg['status'] == "active":
                 self.publish_state(self.received_udp_message)
+        
+        if self.received_udp_message.message_type == RoverComms.PERCEPTION:
+            msg = json.loads(self.received_udp_message.json_data)
+            self.publish_state(self.received_udp_message)
 
     def timer_callback(self):
         heartbeat_message = RoverComms()

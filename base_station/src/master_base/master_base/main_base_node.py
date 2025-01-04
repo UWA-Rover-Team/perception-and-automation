@@ -81,7 +81,7 @@ class MasterBaseNode(Node):
                     self.get_logger().warn("Critical health status received")
         
         if self.received_assessment is not None:
-            self.send_udp_message(self.received_assessment)
+            self.udp_comm.send_message(self.received_assessment)
     
     def check_heartbeat(self):
         current_time = self.get_clock().now()
@@ -94,15 +94,7 @@ class MasterBaseNode(Node):
         msg.message_type = RoverComms.STATUS
         msg.json_data = json.dumps({"status": "active"})
         self.udp_comm.send_message(msg)
-    
-    def send_udp_message(self, msg):
-        msg_key = (msg.message_type, msg.json_data)
-        if msg_key not in self.message_counts:
-            self.message_counts = {}
-            self.message_counts[msg_key] = 0
-        if self.message_counts[msg_key] < 3:
-            self.udp_comm.send_message(msg)
-            self.message_counts[msg_key] += 1
+
 
 def main(args=None):
     rclpy.init(args=args)

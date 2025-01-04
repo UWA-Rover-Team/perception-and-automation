@@ -96,36 +96,8 @@ class MainCommandNode(Node):
                         self.udp_comm.send_message(critical_message)
 
         if self.received_udp_message is not None:
-            if self.received_udp_message.message_type == RoverComms.COMMAND:
-                self.get_logger().info('Received command message')
-                command = json.loads(self.received_udp_message.json_data)
-                if command['command'] == 'Stop':
-                    self.get_logger().info('Stopping Operations')
-                    shutdown_message = RoverComms()
-                    shutdown_message.message_type = RoverComms.TELEMETRY
-                    shutdown_message.json_data = json.dumps({"status": "inactive"})
-                    self.publish_state(shutdown_message)
-                if command['command'] == 'Start':
-                    self.get_logger().info('Starting Operations')
-                    start_message = RoverComms()
-                    start_message.message_type = RoverComms.TELEMETRY
-                    start_message.json_data = json.dumps({"status": "active"})
-                    self.publish_state(start_message)
-                if command['command'] == 'Restart Cameras':
-                    self.get_logger().info('Restarting Cameras')
-                    restart_message = RoverComms()
-                    restart_message.message_type = RoverComms.PERCEPTION
-                    restart_message.json_data = json.dumps({"status": "restart"})
-                    self.publish_state(restart_message)
-
-        if self.received_udp_message.message_type == RoverComms.TELEMETRY:
-            msg = json.loads(self.received_udp_message.json_data)
-            if msg['status'] == "active":
+            if self.received_udp_message.message_type != RoverComms.STATUS:
                 self.publish_state(self.received_udp_message)
-        
-        if self.received_udp_message.message_type == RoverComms.PERCEPTION:
-            msg = json.loads(self.received_udp_message.json_data)
-            self.publish_state(self.received_udp_message)
 
     def timer_callback(self):
         heartbeat_message = RoverComms()

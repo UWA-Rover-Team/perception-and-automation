@@ -20,39 +20,27 @@ class JoyProcessorNode(Node):
         buttons = joy_msg.buttons
         assessment = RoverComms()
 
-        if buttons[0]:
-            # axes[3] ranges from -1 to 1, my speed ranges from 0 to 4096
-            speed = (axes[3] + 1) * 2048
+        if buttons[0] == 0: 
+            assessment.message_type = RoverComms.TELEMETRY
+            assessment.json_data = json.dumps(
+                {
+                    "status": "inactive"
+                })
+        
+        else:
+            # axes[3] ranges from -1 to 1, my speed ranges from 0 to 100
+            speed = (axes[3] + 1) * 50
             # axes[2] ranges from -1 to 1, my rotation needs to map to clockwise and counter clockwise
-            if axes[2] > 0:
-                rotation = 1
-            else:
-                rotation = -1
             # axes[1] ranges from -1 to 1, my x axis needs to map to forward and backward
-            if axes[1] > 0:
-                x = 1
-            else:
-                x = -1
             
             assessment.message_type = RoverComms.TELEMETRY
             assessment.json_data = json.dumps(
                 {
                     "status": "active",
                     "speed": speed,
-                    "rotation": rotation,
-                    "x": x
+                    "rotation": axes[2],
+                    "x": axes[1]
                 })
-            
-            self.publisher.publish(assessment)
-        
-        else:
-            assessment.message_type = RoverComms.TELEMETRY
-            assessment.json_data = json.dumps(
-                {
-                    "status": "inactive"
-                })
-            
-            self.publisher.publish(assessment)
         
         self.publisher.publish(assessment)
 

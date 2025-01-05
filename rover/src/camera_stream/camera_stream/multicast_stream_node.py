@@ -15,10 +15,10 @@ class CameraStreamNode(Node):
         # self.camera_publishers = {}
         # self.paused_cameras = set()
 
-        self.timer = self.create_timer(0.1, self.timer_callback)
+        self.timer = self.create_timer(0.01, self.timer_callback)
         self.image_pub = self.create_publisher(Image, "/camera_stream", 10)
-        
-        self.cap = cv2.VideoCapture("/dev/video0")
+
+        self.cap = cv2.VideoCapture("/dev/video4")
 
 
     def timer_callback(self):

@@ -13,8 +13,8 @@ class DriveControllerNode(Node):
     def __init__(self):
         super().__init__('drive_controller_node')
 
-        self.state_sub = self.create_subscription(RoverComms, '/state', self.state_callback, 10)
-        self.logs_pub = self.create_publisher(RoverComms, '/logs', 10)
+        self.state_sub = self.create_subscription(RoverComms, '/telemetry', self.state_callback, 10)
+        self.logs_pub = self.create_publisher(RoverComms, '/status', 10)
 
         self.speed = 0
         self.rotation = 0

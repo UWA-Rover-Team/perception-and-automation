@@ -12,7 +12,7 @@ class JoyProcessorNode(Node):
             '/joy',
             self.process_joy_data,
             10)
-        self.publisher = self.create_publisher(RoverComms, '/assessments', 10)
+        self.publisher = self.create_publisher(RoverComms, '/telemetry', 10)
         self.subscription
 
     def process_joy_data(self, joy_msg):

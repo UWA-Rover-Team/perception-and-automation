@@ -20,7 +20,8 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'stream_controller = display_vision.stream_controller:main',
+            'network_stream_controller = display_vision.network_stream_controller:main',
+            'multicast_stream_controller = display_vision.multicast_stream_controller:main',
         ],
     },
 )

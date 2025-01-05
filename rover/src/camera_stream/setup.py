@@ -22,7 +22,8 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'camera_streamer_node = camera_stream.camera_stream_node:main',
+            'network_streamer_node = camera_stream.network_stream_node:main',
+            'multicast_streamer_node = camera_stream.multicast_stream_node:main',
         ],
     },
 )

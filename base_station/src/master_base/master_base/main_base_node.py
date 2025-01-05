@@ -25,11 +25,10 @@ class MasterBaseNode(Node):
         self.process_messages()
 
     def heartbeat_listener(self, msg):
-        while rclpy.ok():
-            if msg.message_type == RoverComms.STATUS:
-                self.heartbeat_received = True
-                self.last_heartbeat_time = self.get_clock().now()
-            self.process_messages()
+        if msg.message_type == RoverComms.STATUS:
+            self.heartbeat_received = True
+            self.last_heartbeat_time = self.get_clock().now()
+        self.process_messages()
 
     def process_messages(self):
         if self.received_status is not None:

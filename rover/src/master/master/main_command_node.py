@@ -18,11 +18,10 @@ class MainCommandNode(Node):
         self.heartbeat_check_timer = self.create_timer(1.0, self.check_heartbeat)
     
     def heartbeat_callback(self, msg):
-        while rclpy.ok():
-            if msg.message_type == RoverComms.STATUS:
-                self.last_heartbeat_time = self.get_clock().now()
-                self.heartbeat_received = True
-            self.process_messages()
+        if msg.message_type == RoverComms.STATUS:
+            self.last_heartbeat_time = self.get_clock().now()
+            self.heartbeat_received = True
+        self.process_messages()
     
     def check_heartbeat(self):
         current_time = self.get_clock().now()

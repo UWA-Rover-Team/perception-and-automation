@@ -16,8 +16,8 @@ class CameraStreamNode(Node):
         # self.paused_cameras = set()
 
         self.timer = self.create_timer(0.1, self.timer_callback)
-        self.create_publisher(Image, "/camera_stream", 10)
-
+        self.image_pub = self.create_publisher(Image, "/camera_stream", 10)
+        
         self.cap = cv2.VideoCapture("/dev/video0")
 
 
@@ -25,7 +25,7 @@ class CameraStreamNode(Node):
         ret, frame = self.cap.read()
         if ret:
             image_msg = self.bridge.cv2_to_imgmsg(frame, "bgr8")
-            self.publishers["/camera_stream"].publish(image_msg)
+            self.image_pub.publish(image_msg)
         self.get_logger().info("Publishing Image")
 
     # def camera_callback(self, msg):

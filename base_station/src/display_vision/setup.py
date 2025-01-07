@@ -22,6 +22,7 @@ setup(
         'console_scripts': [
             'network_stream_controller = display_vision.network_stream_controller:main',
             'multicast_stream_controller = display_vision.multicast_stream_controller:main',
+            'camera_display_node = display_vision.camera_display:main'
         ],
     },
 )

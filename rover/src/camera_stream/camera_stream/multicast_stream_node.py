@@ -17,7 +17,10 @@ class VideoCamera:
         self.initialize_camera()
     
     def initialize_camera(self):
-        self.video = cv2.VideoCapture(self.camera_id)
+        device_path = f"/dev/video{self.camera_id}"
+        self.video = cv2.VideoCapture(device_path)
+        if not self.video.isOpened():
+            raise ValueError(f"Error opening video stream or file for device: {device_path}")
         self.video.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
         self.video.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
         self.video.set(cv2.CAP_PROP_FPS, self.fps)
@@ -47,12 +50,6 @@ class CameraStreamerNode(Node):
         self.paused_cameras = []    # List of paused cameras
         self.camera_publishers = {} # Dictionary to keep track of publishers for each camera
         self.cv_bridge = CvBridge()
-
-        self.subscription_thread = threading.Thread(target=self.spin)
-        self.subscription_thread.start()
-
-    def spin(self):
-        rclpy.spin(self)
 
     def state_callback(self, msg):
         try:
@@ -84,33 +81,38 @@ class CameraStreamerNode(Node):
     
     def start_camera_publisher(self, camera_id):
         self.get_logger().info(f'Starting publisher for camera ID: {camera_id}')
-        publisher = self.create_publisher(Image, f'/camera_stream/{camera_id}', 10)
         camera = VideoCamera(camera_id)
         self.camera_publishers[camera_id] = {
-            'publisher': publisher,
             'camera': camera,
+            'publisher': self.create_publisher(Image, f'/camera_stream/camera_{camera_id}', 10),
             'paused': False
         }
-        self.start_publishing(camera_id)
 
-    def start_publishing(self, camera_id):
-        def publish_frame():
-            if not self.camera_publishers[camera_id]['paused']:
-                frame = self.camera_publishers[camera_id]['camera'].get_frame()
-                if frame is not None:
-                    rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-                    image_msg = self.cv_bridge.cv2_to_imgmsg(rgb_frame, encoding='rgb8')
-                    self.camera_publishers[camera_id]['publisher'].publish(image_msg)
-                else:
-                    self.get_logger().error(f'Failed to read frame from camera ID: {camera_id}')
-        
-        timer_period = 1.0 / self.camera_publishers[camera_id]['camera'].fps
-        self.camera_publishers[camera_id]['timer'] = self.create_timer(timer_period, publish_frame)
+        # Start threads for capturing and publishing video feed
+        capture_thread = threading.Thread(target=self.capture_video, args=(camera,))
+        publish_thread = threading.Thread(target=self.publish_video, args=(camera_id, camera))
+        capture_thread.start()
+        publish_thread.start()
+
+    def capture_video(self, camera):
+        while True:
+            frame = camera.get_frame()
+            if frame is not None:
+                camera.frame = frame
+    
+    def publish_video(self, camera_id, camera):
+        publisher = self.camera_publishers[camera_id]['publisher']
+        while True:
+            if hasattr(camera, 'frame') and not self.camera_publishers[camera_id]['paused']:
+                image_msg = self.cv_bridge.cv2_to_imgmsg(camera.frame, encoding='bgr8')
+                publisher.publish(image_msg)
 
     def pause_camera(self, camera_id):
+        self.get_logger().info(f'Pausing camera ID: {camera_id}')
         self.camera_publishers[camera_id]['paused'] = True
 
     def resume_camera(self, camera_id):
+        self.get_logger().info(f'Resuming camera ID: {camera_id}')
         self.camera_publishers[camera_id]['paused'] = False
 
 def main(args=None):

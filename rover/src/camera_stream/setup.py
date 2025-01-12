@@ -24,7 +24,8 @@ setup(
         'console_scripts': [
             'network_streamer_node = camera_stream.network_stream_node:main',
             'multicast_streamer_node = camera_stream.multicast_stream_node:main',
-            'test_camera_stream_node = camera_stream.test_camera_stream:main'
+            'camera_stream_node = camera_stream.test_camera_stream:main'
         ],
     },
 )
+

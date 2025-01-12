@@ -17,7 +17,7 @@ class Camera(Thread):
         self.lock = Lock()
 
     def run(self):
-        with self.lock():
+        with self.lock:
             self.video = cv2.VideoCapture(self.device_path) ## check Seg Fault issue
 
         if not self.video.isOpened():

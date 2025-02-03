@@ -15,6 +15,8 @@ class JoyProcessorNode(Node):
         self.publisher = self.create_publisher(RoverComms, '/telemetry', 10)
         self.subscription
 
+        self.get_logger().info("Joystick node started")
+
     def process_joy_data(self, joy_msg):
         axes = joy_msg.axes
         buttons = joy_msg.buttons

@@ -25,6 +25,8 @@ class CameraDisplayNode(Node, QObject):
         self.subscribers = {}
         self.br = CvBridge()
 
+        self.get_logger().info("Camera display node started")
+
     def start_camera(self, camera_ids: List[str]):
         """Function to start the cameras on the rover."""
         if camera_ids and self.publish_count < self.max_publish_count:

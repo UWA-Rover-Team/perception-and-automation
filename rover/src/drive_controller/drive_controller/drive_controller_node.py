@@ -6,8 +6,8 @@ import json
 import yaml
 
 
-RIGHT_DRIVER_ID = 0 #assign properly
-LEFT_DRIVER_ID = 1  #assign properly
+RIGHT_DRIVER_ID = "00459705" #assign properly
+LEFT_DRIVER_ID = "00468777"  #assign properly
 
 class DriveControllerNode(Node):
     def __init__(self):
@@ -44,34 +44,34 @@ class DriveControllerNode(Node):
 
         try:
             if x != 0:
-                self.jrk2cmd('--target', RIGHT_DRIVER_ID, '--speed', 2048 + actual_speed)
-                self.jrk2cmd('--target', LEFT_DRIVER_ID, '--speed', 2048 + actual_speed)
+                self.jrk2cmd('-d', RIGHT_DRIVER_ID, '--target', 2048 + actual_speed)
+                self.jrk2cmd('-d', LEFT_DRIVER_ID, '--target', 2048 + actual_speed)
             elif rotation != 0:
                 # rotation
                 rotation_speed = int(speed * abs(rotation) * 2048 / 100)
                 if rotation > 0:
                     # right
-                    self.jrk2cmd('--target', RIGHT_DRIVER_ID, '--speed', 2048 - rotation_speed)
-                    self.jrk2cmd('--target', LEFT_DRIVER_ID, '--speed', 2048 + rotation_speed)
+                    self.jrk2cmd('-d', LEFT_DRIVER_ID, '--target', 2048 - rotation_speed)
+                    self.jrk2cmd('-d', RIGHT_DRIVER_ID, '--target', 2048 + rotation_speed)
                 else:
                     # left
-                    self.jrk2cmd('--target', RIGHT_DRIVER_ID, '--speed', 2048 + rotation_speed)
-                    self.jrk2cmd('--target', LEFT_DRIVER_ID, '--speed', 2048 - rotation_speed)
+                    self.jrk2cmd('-d', LEFT_DRIVER_ID, '--target', 2048 + rotation_speed)
+                    self.jrk2cmd('-d', RIGHT_DRIVER_ID, '--target', 2048 - rotation_speed)
             else:
                 # stop
-                self.jrk2cmd('--target', RIGHT_DRIVER_ID, '--speed', 2048)
-                self.jrk2cmd('--target', LEFT_DRIVER_ID, '--speed', 2048)
+                self.jrk2cmd('-d', RIGHT_DRIVER_ID, '--target', 2048)
+                self.jrk2cmd('-d', LEFT_DRIVER_ID, '--target', 2048)
                 
         except subprocess.CalledProcessError as e:
             self.get_logger().error('Failed to drive: ' + e.output)
     
     def stop(self):
-        self.jrk2cmd('--target', RIGHT_DRIVER_ID, '--speed', 2048)
-        self.jrk2cmd('--target', LEFT_DRIVER_ID, '--speed', 2048)
+        self.jrk2cmd('-d', RIGHT_DRIVER_ID, '--target', 2048)
+        self.jrk2cmd('-d', LEFT_DRIVER_ID, '--target', 2048)
 
-    def jrk2cmd(*args):
-        print(['jrk2cmd'] + list(args))
-        # return subprocess.check_output(['jrk2cmd'] + list(args))
+    def jrk2cmd(self, *args):
+        # print(['jrk2cmd'] + list(args))
+        return subprocess.check_output(['jrk2cmd'] + [str(arg) for arg in args])
 
 def main(args=None):
     rclpy.init(args=args)

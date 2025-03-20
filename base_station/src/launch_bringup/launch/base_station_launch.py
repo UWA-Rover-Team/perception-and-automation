@@ -6,6 +6,8 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from ament_index_python.packages import get_package_share_directory 
 import os
 
+# To launch: ros2 launch launch_bringup base_station_launch.py
+
 def generate_launch_description():
     teleop_twist_joy_launch = os.path.join(
         get_package_share_directory('teleop_twist_joy'),

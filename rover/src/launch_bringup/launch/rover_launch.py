@@ -1,6 +1,9 @@
 import launch
 import launch_ros.actions
 
+# To launch: ros2 launch launch_bringup rover_launch.py
+
+
 def generate_launch_description():
     return launch.LaunchDescription([
         launch_ros.actions.Node(

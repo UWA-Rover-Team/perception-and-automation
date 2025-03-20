@@ -20,7 +20,8 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'drive_controller = drive_controller.drive_controller_node:main'
+            'drive_control = drive_controller.drive_control:main',
+            'drive_serial = drive_controller.drive_serial:main'
         ],
     },
 )

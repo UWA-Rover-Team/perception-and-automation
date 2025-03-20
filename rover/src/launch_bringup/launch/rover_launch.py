@@ -5,8 +5,20 @@ def generate_launch_description():
     return launch.LaunchDescription([
         launch_ros.actions.Node(
             package='drive_controller',
-            executable='drive_controller',
-            name='drive_controller'
+            executable='drive_control',
+            name='drive_control'
         ),
+
+        launch_ros.actions.Node(
+            package='drive_controller',
+            executable='drive_serial',
+            name='drive_serial'
+        ),
+
+        launch_ros.actions.Node(
+            package='master',
+            executable='main_command_node',
+            name='main_command_node'
+        )
     ])
      

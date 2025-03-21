@@ -98,6 +98,9 @@ class JoyProcessorNode(Node):
 
             target_motor1 = max(min(forward + angular, 104), 50)
             target_motor2 = max(min(forward - angular, 104), 50)
+            
+            # flip motor direction
+            target_motor1 = 77-(target_motor1-77)
 
             # Apply ramping function
             self.previous_motor1 = self.ramp_motor(target_motor1, self.previous_motor1)

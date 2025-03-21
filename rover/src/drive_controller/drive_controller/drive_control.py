@@ -87,7 +87,7 @@ class JoyProcessorNode(Node):
             # case 1 arc vs on spot 
             
             angular = angular_z # 77 + (angular_z * (27/z__extreme)) # 50 to 77 to 104
-            angular *= -27 # scale
+            angular *= -27/z__extreme# scale
 
             # Combine the forward and angular
 

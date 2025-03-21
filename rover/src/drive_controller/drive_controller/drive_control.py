@@ -20,10 +20,8 @@ class JoyProcessorNode(Node):
 
         self.previous_motor1 = 77
         self.previous_motor2 = 77
-        self.max_delta = 20  # Maximum change allowed per second
+        self.max_delta = 40  # Maximum change allowed per second
         self.last_update_time = time.time()
-
-        self.get_logger().info("Joystick node started")
 
     def ramp_motor(self, target, previous):
         current_time = time.time()
@@ -84,14 +82,12 @@ class JoyProcessorNode(Node):
                 forward = 77 + (linear_x * (27/x_extreme))# forward 77 to 104
             else:
                 forward = 77 + (linear_x * (27/x_extreme)) # reverse 77 to 50
-            print(forward)
             # Add the skid steer turn
             # issue is on spot turning 0 forward cmd_vel
             # case 1 arc vs on spot 
             
             angular = angular_z # 77 + (angular_z * (27/z__extreme)) # 50 to 77 to 104
             angular *= -27 # scale
-            print(angular)
 
             # Combine the forward and angular
 
@@ -106,8 +102,6 @@ class JoyProcessorNode(Node):
             self.previous_motor1 = self.ramp_motor(target_motor1, self.previous_motor1)
             self.previous_motor2 = self.ramp_motor(target_motor2, self.previous_motor2)
             self.last_update_time = time.time()
-
-            self.get_logger().info(f"Motors: {self.previous_motor1}, {self.previous_motor2}")
 
             msg = String()
             msg.data = f"{int(self.previous_motor1)},{int(self.previous_motor2)}\n"

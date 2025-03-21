@@ -26,6 +26,8 @@ class JoyProcessorNode(Node):
         self.latest_cmd_vel = None
         self.latest_manipulator_cmd = None
 
+        self.get_logger().info('Joy Processor Node Initialized')
+
     def joy_callback(self, msg: Joy):
         # Check if the deadman switch (button 0) is pressed
         self.deadman_pressed = msg.buttons[0] == 1

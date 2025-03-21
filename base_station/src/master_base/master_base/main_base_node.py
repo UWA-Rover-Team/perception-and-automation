@@ -20,6 +20,8 @@ class MasterBaseNode(Node):
         self.last_heartbeat_time = self.get_clock().now()
         self.heartbeat_check_timer = self.create_timer(0.1, self.check_heartbeat)
 
+        self.get_logger().info('Master Base Node Initialized')
+
     def listener_callback(self, msg):
         self.received_status = msg
         self.process_messages()

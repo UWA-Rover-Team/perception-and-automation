@@ -34,7 +34,7 @@ class DriveControlReaderNode(Node):
             '/drive_serial',
             self.process_drive_serial,
             10)
-        self.get_logger().info("DriveControlReaderNode started")
+        self.get_logger().info("Drive Serial Node Started")
 
     def process_drive_serial(self, msg):
         global num1, num2
@@ -44,7 +44,6 @@ class DriveControlReaderNode(Node):
             if len(values) == 2:
                 num1 = np.uint8(max(min(int(values[0]), motorMax), motorMin))
                 num2 = np.uint8(max(min(int(values[1]), motorMax), motorMin))
-                self.get_logger().info(f"Received -> num1: {num1}, num2: {num2}")
         except ValueError:
             self.get_logger().warn(f"Invalid data received: {msg.data}")
         
@@ -57,7 +56,6 @@ def send_serial_data():
         if ser:
             formatted_data = f"{num1},{num2}\n"  # Format: int,int\n
             ser.write(formatted_data.encode('utf-8'))  # Send as bytes
-            print(f"Sent: {formatted_data.strip()}")
         time.sleep(0.2)  # Send every 200ms
 
 def read_serial_data():

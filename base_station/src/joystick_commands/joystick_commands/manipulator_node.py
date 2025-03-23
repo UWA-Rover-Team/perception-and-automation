@@ -8,7 +8,7 @@ import rclpy
 from rclpy.node import Node
 from rclpy.executors import MultiThreadedExecutor
 from threading import Thread
-from std_msgs.msg import String 
+from urt_interfaces.msg import RoverComms
 
 L1 = 560.0  # Length from motor 1 (base) to motor 2 (first joint)
 L2 = 353.0  # Length from motor 2 to motor 3 (second joint)
@@ -752,13 +752,18 @@ horizontal_slider = HorizontalSlider(width=0.5, position=(0, 0.4))
 class ManipulatorNode(Node):
     def __init__(self):
         super().__init__('manipulator_node')
-        self.publisher_ = self.create_publisher(String, '/manipulator_commands', 10)
+        self.publisher_ = self.create_publisher(RoverComms, '/manipulator_commands', 10)
         self.timer = self.create_timer(0.1, self.publish_message)  # publish every 0.1 seconds
 
     def publish_message(self):
-        msg = String()
-        msg.data = command # global variable updated by sim app
-        self.publisher_.publish(msg)
+        msg_command = command # global variable updated by sim app
+        manipulator_msg = RoverComms()
+        manipulator_msg.message_type = RoverComms.MANIPULATOR
+        manipulator_msg.json_data = json.dumps({
+            'status':'active',
+            'data':msg_command
+        })
+        self.publisher_.publish(manipulator_msg)
         self.get_logger().info(f'Published: "{msg.data}"')
 
 def main(args=None):

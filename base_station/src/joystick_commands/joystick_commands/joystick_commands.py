@@ -2,6 +2,7 @@ import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import Joy
 from geometry_msgs.msg import Twist
+from std_msgs.msg import String
 from urt_interfaces.msg import RoverComms
 import json
 
@@ -93,12 +94,15 @@ class JoyProcessorNode(Node):
             self.publish_inactive()
 
         elif self.mode == 'manipulator' and self.latest_manipulator_cmd:
-            # # Construct and publish manipulator message
-            # manipulator_msg = RoverComms(
-            #     status='active',
-            #     json_data=self.latest_manipulator_cmd.data
-            # )
-            # self.manipulator_pub.publish(manipulator_msg)
+            # Construct and publish manipulator message
+            manipulator_msg = RoverComms()
+            manipulator_msg.message_type = RoverComms.MANIPULATOR
+            manipulator_msg.json_data = json.dumps({
+                'status':'active',
+                'data':self.latest_manipulator_cmd.data
+            })
+
+            self.manipulator_pub.publish(manipulator_msg)
 
             # Publish inactive messages to other topics
             self.publish_inactive()

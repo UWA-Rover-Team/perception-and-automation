@@ -21,6 +21,7 @@ setup(
     entry_points={
         'console_scripts': [
             'joystick_commands = joystick_commands.joystick_commands:main',
+            'manipulator_node = joystick_commands.manipulator_node:main',
         ],
     },
 )

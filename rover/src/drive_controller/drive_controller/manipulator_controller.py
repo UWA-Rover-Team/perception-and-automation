@@ -4,31 +4,41 @@ from urt_interfaces.msg import RoverComms
 import serial
 import time
 import threading
+import json
 
 class ManipulatorControlNode(Node):
     def __init__(self):
         super().__init__('manipulator_controller')
         self.manipulator_sub = self.create_subscription(RoverComms, '/manipulator', self.listener_callback, 10)
+        self.ser = None
 
-        # # Serial connection setup
-        # try:
-        #     self.ser = serial.Serial("/dev/cu.usbserial-140", 115200, timeout=1)
-        #     time.sleep(2)  # Allow time for the microcontroller to initialize
-        #     self.get_logger().info("Serial connection established")
-        # except serial.SerialException as e:
-        #     self.get_logger().error(f"Serial connection failed: {e}")
-        #     self.ser = None
+        # Serial connection setup
+        try:
+            self.ser = serial.Serial("/dev/cu.usbserial-140", 115200, timeout=1)
+            time.sleep(2)  # Allow time for the microcontroller to initialize
+            self.get_logger().info("Serial connection established")
+        except serial.SerialException as e:
+            self.get_logger().error(f"Serial connection failed: {e}")
+            self.ser = None
 
-        # # Start listener thread
-        # listener_thread = threading.Thread(target=self.listen_for_responses, daemon=True)
-        # listener_thread.start()
+        # Start listener thread
+        listener_thread = threading.Thread(target=self.listen_for_responses, daemon=True)
+        listener_thread.start()
 
     def listener_callback(self, msg):
-        command = msg.data  # Extract data from message
-        self.get_logger().info(f"Received command: {command}")
+        msg_data = json.loads(msg.json_data)
+
+        msg_active = msg_data["status"]
+        if msg_active == "inactive": 
+            return
+
+        command = msg_data["data"]  # Extract data from message
+        #self.get_logger().info(f"Received command: {command}")
 
         if self.ser:
             self.send_command(command)
+        # else:
+            # self.get_logger().error("No serial connection")
 
     def send_command(self, command):
         """Send a command string to the simulating Arduino/ESP8266."""

@@ -19,6 +19,12 @@ def generate_launch_description():
         ),
 
         launch_ros.actions.Node(
+            package='drive_controller',
+            executable='manipulator_controller',
+            name='manipulator_controller'
+        ),
+
+        launch_ros.actions.Node(
             package='master',
             executable='main_command_node',
             name='main_command_node'

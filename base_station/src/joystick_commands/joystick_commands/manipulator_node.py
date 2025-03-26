@@ -9,6 +9,7 @@ from rclpy.node import Node
 from rclpy.executors import MultiThreadedExecutor
 from threading import Thread
 from urt_interfaces.msg import RoverComms
+import json
 
 L1 = 560.0  # Length from motor 1 (base) to motor 2 (first joint)
 L2 = 353.0  # Length from motor 2 to motor 3 (second joint)
@@ -764,7 +765,7 @@ class ManipulatorNode(Node):
             'data':msg_command
         })
         self.publisher_.publish(manipulator_msg)
-        self.get_logger().info(f'Published: "{msg.data}"')
+        #self.get_logger().info(f'Published: "{manipulator_msg.json_data}"')
 
 def main(args=None):
     # Ros: (on seperate thread)

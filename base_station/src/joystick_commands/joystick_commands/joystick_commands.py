@@ -94,14 +94,10 @@ class JoyProcessorNode(Node):
             self.publish_inactive()
 
         elif self.mode == 'manipulator' and self.latest_manipulator_cmd:
-            # Construct and publish manipulator message
+            # Construct and publish manipulator message            
             manipulator_msg = RoverComms()
             manipulator_msg.message_type = RoverComms.MANIPULATOR
-            manipulator_msg.json_data = json.dumps({
-                'status':'active',
-                'data':self.latest_manipulator_cmd.data
-            })
-
+            manipulator_msg = self.latest_manipulator_cmd
             self.manipulator_pub.publish(manipulator_msg)
 
             # Publish inactive messages to other topics

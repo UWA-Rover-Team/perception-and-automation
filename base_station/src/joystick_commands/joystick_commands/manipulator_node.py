@@ -11,8 +11,8 @@ from threading import Thread
 from urt_interfaces.msg import RoverComms
 import json
 
-L1 = 560.0  # Length from motor 1 (base) to motor 2 (first joint)
-L2 = 353.0  # Length from motor 2 to motor 3 (second joint)
+L1 = 695.0  # Length from motor 1 (base) to motor 2 (first joint)
+L2 = 590.0  # Length from motor 2 to motor 3 (second joint)
 
 # Joint Limits (in radians) for the planar arm joints (existing IK joints)
 THETA1_MIN = -math.pi/2  # -90°
@@ -25,6 +25,7 @@ direction_offset = 0
 verbose = False # <<< ignore these as they are not for outputting to the rover; just debugging
 
 command = f"pos 0 0 1 90 2 0"
+homedAxes = []
 
 # ser = serial.Serial("/dev/cu.usbserial-140", 115200, timeout=1)
 # time.sleep(2)  # Allow time for the Arduino/ESP8266 to initialize
@@ -46,6 +47,17 @@ command = f"pos 0 0 1 90 2 0"
 # # Start the listener thread as a daemon so it stops when the main program exits.
 # listener_thread = threading.Thread(target=listen_for_responses, daemon=True)
 # listener_thread.start()
+
+def home_axis(axis):
+    global homedAxes
+    if axis not in homedAxes:
+        homedAxes.append(axis)
+        print('appended to:', homedAxes)
+
+    global command
+    command = f'home {axis}'
+
+    time.sleep(2)
 
 # 3D Arm Simulation with Ursina
 app = Ursina()
@@ -80,10 +92,10 @@ yaw_ref = Entity(
 mp_z_plane = Entity(
     model=Mesh(
         vertices=[
-            Vec3(1000, -300, -500),  # Bottom-left
-            Vec3(1000, 700, -500),   # Top-left
-            Vec3(1000, -300, 500),   # Bottom-right
-            Vec3(1000, 700, 500)     # Top-right
+            Vec3(1300, -300, -500),  # Bottom-left
+            Vec3(1300, 700, -500),   # Top-left
+            Vec3(1300, -300, 500),   # Bottom-right
+            Vec3(1300, 700, 500)     # Top-right
         ],
         triangles=[
             (0, 1, 2),  # First triangle (front-facing)
@@ -595,6 +607,7 @@ class Joystick(Entity):
         )
         # White knob that is draggable.
         self.knob = Entity(
+            z=-0.01,
             parent=self,
             model='circle',
             color=color.white,
@@ -653,6 +666,7 @@ class VerticalJoystick(Entity):
         
         # White knob that moves up and down.
         self.knob = Entity(
+            z=-0.01,
             parent=self,
             model='circle',
             color=color.white,
@@ -713,6 +727,7 @@ class HorizontalSlider(Entity):
         
         # White knob that moves horizontally.
         self.knob = Entity(
+            z=-0.01,
             parent=self,
             model='circle',
             color=color.white,
@@ -746,15 +761,156 @@ class HorizontalSlider(Entity):
             if abs(offset.x) > threshold:
                 rotate_full_arm(-(offset.x / self.width**sensitivity)*speed)
 
+class TriangularButton(Button):
+    def __init__(self, direction, scale, **kwargs):
+        """
+        Creates a triangular button that sends an IK command when clicked.
+          - direction: One of 'up', 'down', 'left', or 'right'.
+        """
+        super().__init__(**kwargs)
+        self.direction = direction
+        if scale == 'big':
+            scale_size = 0.13
+            self.model = Mesh(vertices=[(-0.5, -0.5, 0), (0.5, -0.5, 0), (0, 0.01, 0)],
+                          triangles=[(0, 1, 2)])
+            inset = 0.3
+            self.amount = 0.5
+            text = '+'+str(int(self.amount*10))
+        elif scale == 'small':
+            scale_size = 0.09
+            self.model = Mesh(vertices=[(-0.35, -0.35, 0), (0.35, -0.35, 0), (0, 0.2, 0)],
+                          triangles=[(0, 1, 2)])
+            inset = 0.15
+            self.amount = 0.1
+            text = '+'+str(int(self.amount*10))
+        elif scale == 'depth':
+            scale_size = 0.08
+            self.model = Mesh(vertices=[(-0.35, -0.35, 0), (0.35, -0.35, 0), (0, 0.2, 0)],
+                          triangles=[(0, 1, 2)])
+            inset = 0.15
+            self.amount = 0.1
+            text = '+1'
+        else:
+            scale_size = 0.08
+            self.model = Mesh(vertices=[(-0.35, -0.35, 0), (0.35, -0.35, 0), (0, 0.2, 0)],
+                          triangles=[(0, 1, 2)])
+            inset = 0.15
+            self.amount = 0.1
+            text = ''
+        self.texture = 'white_cube'
+        self.color = color.azure
+        self.scale = (scale_size, scale_size, scale_size)  # Adjust size
+        self.collider = 'box'  # Make it clickable
+
+        # Rotate to match the direction
+        if direction == 'up' or direction == 'out':
+            self.rotation_z = 0
+        elif direction == 'down' or direction == 'in':
+            self.rotation_z = 180
+        elif direction == 'left' or direction == 'rotate_left':
+            self.rotation_z = -90
+        elif direction == 'right' or direction == 'rotate_right':
+            self.rotation_z = 90
+        
+        if text != '':
+            self.text_entity = Text(
+                text=text,
+                parent=self,  
+                position=(0, -inset, -0.01),
+                origin=(0, 0),
+                scale=10,
+                color=color.white
+            )
+            self.text_entity.rotation_z = -self.rotation_z 
+
+
+    def on_click(self):
+        if '_' in self.direction:
+            prefix = self.direction.split('_')[0]
+            if prefix == 'rotate':
+                if 'left' in self.direction:
+                    rotate_full_arm(self.amount)
+                else:
+                    rotate_full_arm(-self.amount)
+        else:
+            process_ik_command(self.direction, self.amount)
+
+class RehomeButton(Entity):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.parent = camera.ui
+        self.buttons_visible = False
+
+        self.rehome_button = Button(
+            text='REHOME',
+            parent=self,
+            color=color.azure,
+            scale=(0.15, 0.05),
+            on_click=self.toggle_buttons
+        )
+
+        self.axis_buttons = []
+        for i, axis in enumerate(['0', '1', '2', 'ALL']):
+            if axis == 'ALL':
+                scale = (0.12, 0.05)
+                added_offset = 0.04
+            else:
+                scale = (0.05, 0.05)
+                added_offset = 0
+            btn = Button(
+                text=axis,
+                parent=self,
+                color=color.white,
+                text_color=color.black,
+                scale=scale,
+                position=(0.12+added_offset + i * 0.06, 0),
+                enabled=False,
+                on_click=Func(self.home_axis, axis)
+            )
+            self.axis_buttons.append(btn)
+
+    def toggle_buttons(self):
+        self.buttons_visible = not self.buttons_visible
+        self.rehome_button.text = 'HIDE' if self.buttons_visible else 'REHOME'
+        for btn in self.axis_buttons:
+            btn.enabled = self.buttons_visible
+
+    def home_axis(self, axis):
+        print(f'homing {axis}')
+        home_axis(axis)
+        self.toggle_buttons()
+
 joystick = Joystick(radius=0.1, position=(-0.55, -0.25))
 vertical_joystick = VerticalJoystick(height=0.3, position=(-0.55, 0.2))
 horizontal_slider = HorizontalSlider(width=0.5, position=(0, 0.4))
+
+offset = 0.186  # adjust offset as needed
+offset2 = 0.225  # adjust offset as needed
+up_button = TriangularButton('up', parent=joystick, position=(0, offset), scale='big', color=color.lime)
+down_button = TriangularButton('down', parent=joystick, position=(0, -offset), scale='big', color=color.lime)
+left_button = TriangularButton('left', parent=joystick, position=(-offset, 0), scale='big', color=color.lime)
+right_button = TriangularButton('right', parent=joystick, position=(offset, 0), scale='big', color=color.lime)
+
+up_button_small = TriangularButton('up', parent=joystick, position=(0, offset2), scale='small', color=color.lime)
+down_button_small = TriangularButton('down', parent=joystick, position=(0, -offset2), scale='small', color=color.lime)
+left_button_small = TriangularButton('left', parent=joystick, position=(-offset2, 0), scale='small', color=color.lime)
+right_button_small = TriangularButton('right', parent=joystick, position=(offset2, 0), scale='small', color=color.lime)
+
+horiz_offset = 0.3
+left_button = TriangularButton('rotate_left', parent=horizontal_slider, position=(-horiz_offset, 0), scale='smaller', color=color.lime)
+right_button = TriangularButton('rotate_right', parent=horizontal_slider, position=(horiz_offset, 0), scale='smaller', color=color.lime)
+
+vert_offset = 0.2
+left_button = TriangularButton('out', parent=vertical_joystick, position=(0, vert_offset), scale='depth', color=color.lime)
+right_button = TriangularButton('in', parent=vertical_joystick, position=(0, -vert_offset), scale='depth', color=color.lime)
+
+rehome_button = RehomeButton(position=(-0.175, -0.455))
 
 class ManipulatorNode(Node):
     def __init__(self):
         super().__init__('manipulator_node')
         self.publisher_ = self.create_publisher(RoverComms, '/manipulator_commands', 10)
-        self.timer = self.create_timer(0.1, self.publish_message)  # publish every 0.1 seconds
+        self.timer = self.create_timer(2, self.publish_message)  # publish every 0.1 seconds
 
     def publish_message(self):
         msg_command = command # global variable updated by sim app

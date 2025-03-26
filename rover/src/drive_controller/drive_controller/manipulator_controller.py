@@ -12,6 +12,10 @@ class ManipulatorControlNode(Node):
         self.manipulator_sub = self.create_subscription(RoverComms, '/manipulator', self.listener_callback, 10)
         self.ser = None
 
+        self.last_command = "pos 0 0 1 90 2 0"
+
+        self.get_logger().info(f"Manipulator Controller Node Initialized")
+
         # Serial connection setup
         try:
             self.ser = serial.Serial("/dev/cu.usbserial-140", 115200, timeout=1)
@@ -25,7 +29,7 @@ class ManipulatorControlNode(Node):
         listener_thread = threading.Thread(target=self.listen_for_responses, daemon=True)
         listener_thread.start()
 
-    def listener_callback(self, msg):
+    def listener_callback(self, msg):    
         msg_data = json.loads(msg.json_data)
 
         msg_active = msg_data["status"]
@@ -33,12 +37,16 @@ class ManipulatorControlNode(Node):
             return
 
         command = msg_data["data"]  # Extract data from message
-        #self.get_logger().info(f"Received command: {command}")
 
+        if self.last_command == command:
+            return
+
+        self.last_command = command
+
+        self.get_logger().info(f"Received command: {command}")
+ 
         if self.ser:
             self.send_command(command)
-        # else:
-            # self.get_logger().error("No serial connection")
 
     def send_command(self, command):
         """Send a command string to the simulating Arduino/ESP8266."""

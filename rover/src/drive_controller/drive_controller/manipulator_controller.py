@@ -18,7 +18,7 @@ class ManipulatorControlNode(Node):
 
         # Serial connection setup
         try:
-            self.ser = serial.Serial("/dev/cu.usbserial-140", 115200, timeout=1)
+            self.ser = serial.Serial("/dev/ttyACM1", 115200, timeout=1)
             time.sleep(2)  # Allow time for the microcontroller to initialize
             self.get_logger().info("Serial connection established")
         except serial.SerialException as e:

@@ -38,6 +38,9 @@ class JoyProcessorNode(Node):
             self.publish_inactive()
             return
 
+        # Store the previous mode
+        previous_mode = self.mode
+
         # Determine mode based on buttons
         if msg.buttons[8] == 1:
             self.mode = 'telemetry'
@@ -45,6 +48,10 @@ class JoyProcessorNode(Node):
             self.mode = 'processing'
         elif msg.buttons[11] == 1:
             self.mode = 'manipulator'
+
+        # Log the mode change if it has changed
+        if self.mode != previous_mode:
+            self.get_logger().info(f"Mode changed to: {self.mode}")
 
         # Publish based on the current mode
         self.publish_based_on_mode()
@@ -87,11 +94,15 @@ class JoyProcessorNode(Node):
 
         elif self.mode == 'processing':
             # Placeholder for processing mode
-            # processing_msg = RoverComms(status='active', data='Processing placeholder')
-            # self.processing_pub.publish(processing_msg)
+            processing_msg = RoverComms()
+            processing_msg.message_type = RoverComms.PROCESSING
+            processing_msg.json_data = json.dumps({
+                'status':'active',
+            })
+            self.processing_pub.publish(processing_msg)
 
             # Publish inactive messages to other topics
-            self.publish_inactive()
+            self.publish_inactive(exclude='processing')
 
         elif self.mode == 'manipulator' and self.latest_manipulator_cmd:
             # Construct and publish manipulator message            
@@ -101,7 +112,7 @@ class JoyProcessorNode(Node):
             self.manipulator_pub.publish(manipulator_msg)
 
             # Publish inactive messages to other topics
-            self.publish_inactive()
+            self.publish_inactive(exclude='manipulator')
 
 def main(args=None):
     rclpy.init(args=args)

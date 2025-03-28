@@ -20,8 +20,8 @@ time.sleep(2)  # Wait for connection to stabilize
 
 #for Talon SRX motor driver - 77 is idle, 31-50 is max reverse, 104-122 is max forward, Anything outside this range is off
 # Global variables
-motorMax = 104
-motorMin = 50
+motorMax = 86
+motorMin = 68
 num1 = np.uint8(77)  # Enforce uint8_t (C-style)
 num2 = np.uint8(77)
 running = True

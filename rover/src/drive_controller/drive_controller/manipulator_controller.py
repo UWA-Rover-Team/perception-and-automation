@@ -23,7 +23,7 @@ class ManipulatorControlNode(Node):
             self.get_logger().info("Serial connection established")
         except serial.SerialException as e:
             self.get_logger().error(f"Serial connection failed: {e}")
-            self.ser = None
+            self.ser = None     
 
         # Start listener thread
         listener_thread = threading.Thread(target=self.listen_for_responses, daemon=True)

@@ -27,11 +27,11 @@ def generate_launch_description():
             name='joystick_node'
         ),
 
-        launch_ros.actions.Node(
-            package='joystick_commands',
-            executable='manipulator_node',
-            name='manipulator_node'
-        ),
+        # launch_ros.actions.Node(
+        #     package='joystick_commands',
+        #     executable='manipulator_node',
+        #     name='manipulator_node'
+        # ),
 
         launch_ros.actions.Node(
             package='master_base',

@@ -23,6 +23,7 @@ setup(
             'drive_control = drive_controller.drive_control:main',
             'drive_serial = drive_controller.drive_serial:main',
             'manipulator_controller = drive_controller.manipulator_controller:main',
+            'processing_node = drive_controller.processing_node:main',
         ],
     },
 )

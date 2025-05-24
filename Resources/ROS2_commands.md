@@ -1,5 +1,15 @@
 # ROS 2 Info
-Collection of basic terminal commands and info, if you would like a more detailed overview please refer to the `ROS_PowerPoint.pdf`
+Collection of basic info, if you would like a more detailed overview please refer to the `ROS_PowerPoint.pdf`. This is designed to be more of a reference and won't explain everything in detail. If you need help, please ask around. 
+
+`ctrl+shift+v` opens the preview of this file.
+
+## Using Linux
+ROS 2 runs on Linux so there's a few options for this:
+
+1) Use WSL2 *<- Recommended unless you have a spare/old PC to install Linux on*
+2) Use a dedicated Linux PC 
+3) Create a dual boot
+4) Use a VM
 
 ## Install ROS 2
 Install **ROS 2 Humble** with this installation guide: 

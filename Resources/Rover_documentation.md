@@ -9,7 +9,7 @@ There are two ROS 2 workspaces `Rover` (e.g., mapping joystick commands to motor
 There is a non-ROS 2 workspace for `Comms` and mixed workspace for `Development` which can include things like Arduino scripts or anything else.
 
 ## Node structure
-Publisher-subscriber model should be fine for most applications, but consider whether services and actions work better for the application.
+Publisher-subscriber model should be fine for most applications, but consider whether services and actions work better.
 
 Parameters should be configured in launch files.
 
@@ -21,7 +21,7 @@ The general structure of a ROS 2 script/node:
 - Configure (e.g., establish connections)
 - Set up ROS interfaces: 
     - Topics, services, actions, subscriptions.
-    - Each of these supplied a callback function registered by ROS.
+    - Each of these supplied a callback function registered by ROS
 - Functions
     - Callbacks and helper functions 
 
@@ -54,3 +54,4 @@ def main(args=None):
     <node_var>.destroy_node()
     executor.shutdown()
 ```
+

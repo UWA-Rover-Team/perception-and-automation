@@ -1,0 +1,21 @@
+[2.044s] Invoking command in '/home/sofia/documents/rover/perception-and-automation/workspaces/base_station/src/launch_bringup': PYTHONPATH=/home/sofia/documents/rover/perception-and-automation/workspaces/base_station/build/launch_bringup/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/sofia/documents/rover/perception-and-automation/workspaces/base_station/install/launch_bringup/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/launch_bringup build --build-base /home/sofia/documents/rover/perception-and-automation/workspaces/base_station/build/launch_bringup/build install --record /home/sofia/documents/rover/perception-and-automation/workspaces/base_station/build/launch_bringup/install.log --single-version-externally-managed install_data
+[2.227s] running egg_info
+[2.228s] writing ../../build/launch_bringup/launch_bringup.egg-info/PKG-INFO
+[2.229s] writing dependency_links to ../../build/launch_bringup/launch_bringup.egg-info/dependency_links.txt
+[2.229s] writing entry points to ../../build/launch_bringup/launch_bringup.egg-info/entry_points.txt
+[2.229s] writing requirements to ../../build/launch_bringup/launch_bringup.egg-info/requires.txt
+[2.229s] writing top-level names to ../../build/launch_bringup/launch_bringup.egg-info/top_level.txt
+[2.230s] reading manifest file '../../build/launch_bringup/launch_bringup.egg-info/SOURCES.txt'
+[2.230s] adding license file 'LICENSE'
+[2.231s] writing manifest file '../../build/launch_bringup/launch_bringup.egg-info/SOURCES.txt'
+[2.231s] running build
+[2.231s] running build_py
+[2.232s] running install
+[2.232s] running install_lib
+[2.233s] running install_data
+[2.233s] running install_egg_info
+[2.234s] removing '/home/sofia/documents/rover/perception-and-automation/workspaces/base_station/install/launch_bringup/lib/python3.10/site-packages/launch_bringup-0.0.0-py3.10.egg-info' (and everything under it)
+[2.235s] Copying ../../build/launch_bringup/launch_bringup.egg-info to /home/sofia/documents/rover/perception-and-automation/workspaces/base_station/install/launch_bringup/lib/python3.10/site-packages/launch_bringup-0.0.0-py3.10.egg-info
+[2.237s] running install_scripts
+[2.261s] writing list of installed files to '/home/sofia/documents/rover/perception-and-automation/workspaces/base_station/build/launch_bringup/install.log'
+[2.312s] Invoked command in '/home/sofia/documents/rover/perception-and-automation/workspaces/base_station/src/launch_bringup' returned '0': PYTHONPATH=/home/sofia/documents/rover/perception-and-automation/workspaces/base_station/build/launch_bringup/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/sofia/documents/rover/perception-and-automation/workspaces/base_station/install/launch_bringup/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/launch_bringup build --build-base /home/sofia/documents/rover/perception-and-automation/workspaces/base_station/build/launch_bringup/build install --record /home/sofia/documents/rover/perception-and-automation/workspaces/base_station/build/launch_bringup/install.log --single-version-externally-managed install_data

@@ -1,0 +1,34 @@
+[2.052s] Invoking command in '/home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/src/system_master': PYTHONPATH=/home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/system_master/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/system_master/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/system_master build --build-base /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/system_master/build install --record /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/system_master/install.log --single-version-externally-managed install_data
+[2.240s] running egg_info
+[2.241s] creating ../../build/system_master/system_master.egg-info
+[2.241s] writing ../../build/system_master/system_master.egg-info/PKG-INFO
+[2.242s] writing dependency_links to ../../build/system_master/system_master.egg-info/dependency_links.txt
+[2.242s] writing entry points to ../../build/system_master/system_master.egg-info/entry_points.txt
+[2.242s] writing requirements to ../../build/system_master/system_master.egg-info/requires.txt
+[2.243s] writing top-level names to ../../build/system_master/system_master.egg-info/top_level.txt
+[2.243s] writing manifest file '../../build/system_master/system_master.egg-info/SOURCES.txt'
+[2.246s] reading manifest file '../../build/system_master/system_master.egg-info/SOURCES.txt'
+[2.246s] adding license file 'LICENSE'
+[2.247s] writing manifest file '../../build/system_master/system_master.egg-info/SOURCES.txt'
+[2.247s] running build
+[2.247s] running build_py
+[2.248s] creating /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/system_master/build
+[2.248s] creating /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/system_master/build/lib
+[2.248s] creating /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/system_master/build/lib/system_master
+[2.248s] copying system_master/__init__.py -> /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/system_master/build/lib/system_master
+[2.249s] running install
+[2.249s] running install_lib
+[2.250s] creating /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/system_master/lib/python3.10/site-packages/system_master
+[2.250s] copying /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/system_master/build/lib/system_master/__init__.py -> /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/system_master/lib/python3.10/site-packages/system_master
+[2.251s] byte-compiling /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/system_master/lib/python3.10/site-packages/system_master/__init__.py to __init__.cpython-310.pyc
+[2.252s] running install_data
+[2.252s] creating /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/system_master/share/ament_index
+[2.252s] creating /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/system_master/share/ament_index/resource_index
+[2.252s] creating /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/system_master/share/ament_index/resource_index/packages
+[2.253s] copying resource/system_master -> /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/system_master/share/ament_index/resource_index/packages
+[2.253s] copying package.xml -> /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/system_master/share/system_master
+[2.253s] running install_egg_info
+[2.256s] Copying ../../build/system_master/system_master.egg-info to /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/system_master/lib/python3.10/site-packages/system_master-0.0.0-py3.10.egg-info
+[2.256s] running install_scripts
+[2.277s] writing list of installed files to '/home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/system_master/install.log'
+[2.303s] Invoked command in '/home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/src/system_master' returned '0': PYTHONPATH=/home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/system_master/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/system_master/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/system_master build --build-base /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/system_master/build install --record /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/system_master/install.log --single-version-externally-managed install_data

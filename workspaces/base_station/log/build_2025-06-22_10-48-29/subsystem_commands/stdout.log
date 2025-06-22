@@ -1,0 +1,32 @@
+running egg_info
+creating ../../build/subsystem_commands/subsystem_commands.egg-info
+writing ../../build/subsystem_commands/subsystem_commands.egg-info/PKG-INFO
+writing dependency_links to ../../build/subsystem_commands/subsystem_commands.egg-info/dependency_links.txt
+writing entry points to ../../build/subsystem_commands/subsystem_commands.egg-info/entry_points.txt
+writing requirements to ../../build/subsystem_commands/subsystem_commands.egg-info/requires.txt
+writing top-level names to ../../build/subsystem_commands/subsystem_commands.egg-info/top_level.txt
+writing manifest file '../../build/subsystem_commands/subsystem_commands.egg-info/SOURCES.txt'
+reading manifest file '../../build/subsystem_commands/subsystem_commands.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file '../../build/subsystem_commands/subsystem_commands.egg-info/SOURCES.txt'
+running build
+running build_py
+creating /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/subsystem_commands/build
+creating /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/subsystem_commands/build/lib
+creating /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/subsystem_commands/build/lib/subsystem_commands
+copying subsystem_commands/__init__.py -> /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/subsystem_commands/build/lib/subsystem_commands
+running install
+running install_lib
+creating /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/subsystem_commands/lib/python3.10/site-packages/subsystem_commands
+copying /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/subsystem_commands/build/lib/subsystem_commands/__init__.py -> /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/subsystem_commands/lib/python3.10/site-packages/subsystem_commands
+byte-compiling /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/subsystem_commands/lib/python3.10/site-packages/subsystem_commands/__init__.py to __init__.cpython-310.pyc
+running install_data
+creating /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/subsystem_commands/share/ament_index
+creating /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/subsystem_commands/share/ament_index/resource_index
+creating /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/subsystem_commands/share/ament_index/resource_index/packages
+copying resource/subsystem_commands -> /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/subsystem_commands/share/ament_index/resource_index/packages
+copying package.xml -> /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/subsystem_commands/share/subsystem_commands
+running install_egg_info
+Copying ../../build/subsystem_commands/subsystem_commands.egg-info to /home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/install/subsystem_commands/lib/python3.10/site-packages/subsystem_commands-0.0.0-py3.10.egg-info
+running install_scripts
+writing list of installed files to '/home/sofia/documents/rover/perception-and-automation/Workspaces/Base_station/build/subsystem_commands/install.log'

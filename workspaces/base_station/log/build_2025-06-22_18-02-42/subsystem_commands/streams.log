@@ -1,0 +1,21 @@
+[2.058s] Invoking command in '/home/sofia/documents/rover/perception-and-automation/workspaces/base_station/src/subsystem_commands': PYTHONPATH=/home/sofia/documents/rover/perception-and-automation/workspaces/base_station/build/subsystem_commands/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/sofia/documents/rover/perception-and-automation/workspaces/base_station/install/subsystem_commands/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/subsystem_commands build --build-base /home/sofia/documents/rover/perception-and-automation/workspaces/base_station/build/subsystem_commands/build install --record /home/sofia/documents/rover/perception-and-automation/workspaces/base_station/build/subsystem_commands/install.log --single-version-externally-managed install_data
+[2.213s] running egg_info
+[2.214s] writing ../../build/subsystem_commands/subsystem_commands.egg-info/PKG-INFO
+[2.214s] writing dependency_links to ../../build/subsystem_commands/subsystem_commands.egg-info/dependency_links.txt
+[2.214s] writing entry points to ../../build/subsystem_commands/subsystem_commands.egg-info/entry_points.txt
+[2.214s] writing requirements to ../../build/subsystem_commands/subsystem_commands.egg-info/requires.txt
+[2.214s] writing top-level names to ../../build/subsystem_commands/subsystem_commands.egg-info/top_level.txt
+[2.216s] reading manifest file '../../build/subsystem_commands/subsystem_commands.egg-info/SOURCES.txt'
+[2.217s] adding license file 'LICENSE'
+[2.217s] writing manifest file '../../build/subsystem_commands/subsystem_commands.egg-info/SOURCES.txt'
+[2.218s] running build
+[2.218s] running build_py
+[2.218s] running install
+[2.218s] running install_lib
+[2.219s] running install_data
+[2.220s] running install_egg_info
+[2.221s] removing '/home/sofia/documents/rover/perception-and-automation/workspaces/base_station/install/subsystem_commands/lib/python3.10/site-packages/subsystem_commands-0.0.0-py3.10.egg-info' (and everything under it)
+[2.223s] Copying ../../build/subsystem_commands/subsystem_commands.egg-info to /home/sofia/documents/rover/perception-and-automation/workspaces/base_station/install/subsystem_commands/lib/python3.10/site-packages/subsystem_commands-0.0.0-py3.10.egg-info
+[2.224s] running install_scripts
+[2.244s] writing list of installed files to '/home/sofia/documents/rover/perception-and-automation/workspaces/base_station/build/subsystem_commands/install.log'
+[2.279s] Invoked command in '/home/sofia/documents/rover/perception-and-automation/workspaces/base_station/src/subsystem_commands' returned '0': PYTHONPATH=/home/sofia/documents/rover/perception-and-automation/workspaces/base_station/build/subsystem_commands/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/sofia/documents/rover/perception-and-automation/workspaces/base_station/install/subsystem_commands/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/subsystem_commands build --build-base /home/sofia/documents/rover/perception-and-automation/workspaces/base_station/build/subsystem_commands/build install --record /home/sofia/documents/rover/perception-and-automation/workspaces/base_station/build/subsystem_commands/install.log --single-version-externally-managed install_data

@@ -19,7 +19,8 @@ USER root
 RUN apt-get update -q && \
     apt-get upgrade -yq && \
     apt-get install -yq --no-install-recommends apt-utils wget curl git build-essential \
-    vim sudo lsb-release locales bash-completion x11-apps xauth
+    vim sudo lsb-release locales bash-completion x11-apps xauth \
+    libserial-dev make g++ doxygen
 
 RUN apt-get install -y iputils-ping usbutils \
     python3-argcomplete python3-colcon-common-extensions python3-pip python3-rosdep python3-vcstool
@@ -32,15 +33,16 @@ RUN apt-get install -y \
     ros-${ROS_DISTRO}-rviz2 \
     ros-${ROS_DISTRO}-sick-scan-xd \
     ros-${ROS_DISTRO}-depthai-ros \
-    # ros-${ROS_DISTRO}-depthai-ros-driver \
-    ros-${ROS_DISTRO}-rtabmap-ros
+    ros-${ROS_DISTRO}-rtabmap-ros \
+    ros-${ROS_DISTRO}-teleop-twist-joy \
+    ros-${ROS_DISTRO}-joy-linux 
 
 RUN apt-get install -y software-properties-common && \
     add-apt-repository ppa:kisak/kisak-mesa
 
-# RUN source /opt/ros/${ROS_DISTRO}/setup.bash && \
-#     rosdep update && \
-#     rosdep install --from-paths ${WORKSPACE}/src --ignore-src --rosdistro ${ROS_DISTRO} -y
+# Add AriaCoda to control the pioneer
+RUN git clone https://github.com/reedhedges/AriaCoda.git
+RUN cd AriaCoda && make && make install
 
 RUN apt-get autoremove -y && \
     apt-get clean && \
@@ -61,8 +63,6 @@ RUN chown -R pioneer ${WORKSPACE}
 RUN gpasswd --add pioneer dialout
 
 USER pioneer
-
-#RUN echo "source /opt/ros/${ROS_DISTRO}/setup.bash" >> /root/.bashrc 
 
 ENTRYPOINT ["/entrypoint.sh"]
 

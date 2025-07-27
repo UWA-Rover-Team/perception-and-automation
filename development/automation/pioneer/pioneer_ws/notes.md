@@ -54,3 +54,8 @@ RTAB-Map: https://introlab.github.io/rtabmap/
 
 Demos: https://github.com/introlab/rtabmap_ros/tree/ros2/rtabmap_demos#rtabmap_demos
 Examples: https://github.com/introlab/rtabmap_ros/tree/ros2/rtabmap_examples/launch
+
+## AriaCoda 
+Aria is needed to interface with the pioneer robots (it is specific to the pioneers)
+
+The AriaNode can be imported from: https://roblab.org/courses/mobrob/project/general/

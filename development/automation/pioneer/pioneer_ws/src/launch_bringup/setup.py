@@ -10,7 +10,7 @@ setup(
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
-        # Launch files:
+        # launch files:
         ('share/' + package_name + '/launch', ['launch/stereo_launch_test.py']),
         ('share/' + package_name + '/launch', ['launch/rtab_launch_test.py']),
     ],

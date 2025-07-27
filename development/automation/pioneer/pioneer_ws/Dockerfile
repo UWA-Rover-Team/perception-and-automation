@@ -16,6 +16,7 @@ RUN useradd -ms /bin/bash pioneer
 
 USER root
 
+# general or development packages
 RUN apt-get update -q && \
     apt-get upgrade -yq && \
     apt-get install -yq --no-install-recommends apt-utils wget curl git build-essential \
@@ -37,10 +38,11 @@ RUN apt-get install -y \
     ros-${ROS_DISTRO}-teleop-twist-joy \
     ros-${ROS_DISTRO}-joy-linux 
 
+# graphics driver
 RUN apt-get install -y software-properties-common && \
     add-apt-repository ppa:kisak/kisak-mesa
 
-# Add AriaCoda to control the pioneer
+# AriaCoda (pioneer control)
 RUN git clone https://github.com/reedhedges/AriaCoda.git
 RUN cd AriaCoda && make && make install
 
@@ -48,17 +50,16 @@ RUN apt-get autoremove -y && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Copy our packages
-COPY src ${WORKSPACE}/src
+# copy local packages and give ownership to pioneer user
+COPY --chown=pioneer:pioneer --chmod=700 src ${WORKSPACE}/src
 
-RUN cd ${WORKSPACE} && \
-    colcon build && \
-    source /app/${WORKSPACE}/install/setup.bash
+#RUN cd ${WORKSPACE} && \
+#    colcon build
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-#COPY --chown=pioneer:pioneer --chmod=700 . ${WORKSPACE}
+# give permission to pioneer user and access to serial ports
 RUN chown -R pioneer ${WORKSPACE}
 RUN gpasswd --add pioneer dialout
 

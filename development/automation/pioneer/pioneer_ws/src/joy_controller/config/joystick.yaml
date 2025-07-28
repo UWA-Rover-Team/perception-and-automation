@@ -22,7 +22,7 @@ teleop_twist_joy_node:
       yaw: 1.0
 
 
-    enable_button: 11
-    enable_turbo_button: 12
+    enable_button: 9
+    enable_turbo_button: 10
 
     require_enable_button: true

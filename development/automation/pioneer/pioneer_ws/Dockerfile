@@ -12,7 +12,7 @@ SHELL ["/bin/bash", "-c"]
 
 WORKDIR /app
 
-RUN useradd -ms /bin/bash pioneer
+# RUN useradd -ms /bin/bash pioneer
 
 USER root
 
@@ -21,7 +21,7 @@ RUN apt-get update -q && \
     apt-get upgrade -yq && \
     apt-get install -yq --no-install-recommends apt-utils wget curl git build-essential \
     vim sudo lsb-release locales bash-completion x11-apps xauth \
-    libserial-dev make g++ doxygen
+    libserial-dev make g++ doxygen jstest-gtk
 
 RUN apt-get install -y iputils-ping usbutils \
     python3-argcomplete python3-colcon-common-extensions python3-pip python3-rosdep python3-vcstool
@@ -50,8 +50,10 @@ RUN apt-get autoremove -y && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# copy local packages and give ownership to pioneer user
-COPY --chown=pioneer:pioneer --chmod=700 src ${WORKSPACE}/src
+# # copy local packages and give ownership to pioneer user
+# COPY --chown=pioneer:pioneer --chmod=700 src ${WORKSPACE}/src
+
+COPY src ${WORKSPACE}/src
 
 #RUN cd ${WORKSPACE} && \
 #    colcon build
@@ -59,11 +61,11 @@ COPY --chown=pioneer:pioneer --chmod=700 src ${WORKSPACE}/src
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-# give permission to pioneer user and access to serial ports
-RUN chown -R pioneer ${WORKSPACE}
-RUN gpasswd --add pioneer dialout
+# # give permission to pioneer user and access to serial ports
+# RUN chown -R pioneer ${WORKSPACE}
+# RUN gpasswd --add pioneer dialout
 
-USER pioneer
+# USER pioneer
 
 ENTRYPOINT ["/entrypoint.sh"]
 

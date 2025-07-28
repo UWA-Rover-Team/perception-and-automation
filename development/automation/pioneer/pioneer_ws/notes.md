@@ -17,6 +17,9 @@ If you need it:
 Remove dangling images (indicated as <none>:<none> though not all these may be dangling):
 `docker rmi $(docker images -f "dangling=true" -q)`
 
+If you need to run GUI and it's not working (e.g. Authorisation error, can't open display) run this in host:
+`xhost +local:docker`
+
 ## Lidar
 Package:`ros-humble-sick_scan_xd`
 Install: `sudo apt install ros-<distro>-depsick_scan_xd`
@@ -59,3 +62,16 @@ Examples: https://github.com/introlab/rtabmap_ros/tree/ros2/rtabmap_examples/lau
 Aria is needed to interface with the pioneer robots (it is specific to the pioneers)
 
 The AriaNode can be imported from: https://roblab.org/courses/mobrob/project/general/
+
+Joystick configuration (config/joystick.yaml):
+ - The config file lets you setup what controller you are using 
+ - There are a few inbuilt ones: https://github.com/ros2/teleop_twist_joy/tree/iron/config
+    - Run these with: `ros2 launch teleop_twist_joy teleop-launch.py joy_config:='xbox'`
+ - We can make our own: 
+    - Joy_node: https://docs.ros.org/en/humble/p/joy/
+    - Teleop_twist_joy_node: https://docs.ros.org/en/humble/p/teleop_twist_joy/
+ - The device ID can be found using:
+    - `ros2 run joy joy_enumerate_devices`
+
+You can check what the joystick buttons correspond to by looking at the `/cmd_vel` topic (linear x is forward, and angular z means it's rotating around it's z-axis)
+

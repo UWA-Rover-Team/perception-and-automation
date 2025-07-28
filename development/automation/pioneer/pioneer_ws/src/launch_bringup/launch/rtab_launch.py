@@ -4,7 +4,7 @@
 # Example:
 # if you're running from RTAB-Map:
 #   $ ros2 launch rtabmap_examples depthai.launch.py camera_model:=OAK-D-LITE
-#   for this launch file: ros2 launch launch_bringup rtab_launch_test.py
+#   for this launch file: ros2 launch launch_bringup rtab_launch.py
 
 import os
 

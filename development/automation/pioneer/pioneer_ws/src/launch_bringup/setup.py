@@ -11,8 +11,9 @@ setup(
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
         # launch files:
-        ('share/' + package_name + '/launch', ['launch/stereo_launch_test.py']),
-        ('share/' + package_name + '/launch', ['launch/rtab_launch_test.py']),
+        ('share/' + package_name + '/launch', ['launch/stereo_launch.py']),
+        ('share/' + package_name + '/launch', ['launch/rtab_launch.py']),
+        ('share/' + package_name + '/launch', ['launch/joy_map_launch.py']),
     ],
     install_requires=['setuptools'],
     zip_safe=True,

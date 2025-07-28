@@ -20,6 +20,10 @@ Remove dangling images (indicated as <none>:<none> though not all these may be d
 If you need to run GUI and it's not working (e.g. Authorisation error, can't open display) run this in host:
 `xhost +local:docker`
 
+For attaching to an already running container:
+ - Check the container id: `sudo docker compose ps -a`
+ - Attach to it `sudo docker compose attach <id>`
+
 ## Lidar
 Package:`ros-humble-sick_scan_xd`
 Install: `sudo apt install ros-<distro>-depsick_scan_xd`

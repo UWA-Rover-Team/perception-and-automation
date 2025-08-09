@@ -26,8 +26,6 @@ def generate_launch_description():
     remappings=[('imu', '/imu/data')]
 
     return LaunchDescription([
-
-        
         # Sync right/depth/camera_info together
         Node(   
             package='rtabmap_sync', executable='rgbd_sync', output='screen',

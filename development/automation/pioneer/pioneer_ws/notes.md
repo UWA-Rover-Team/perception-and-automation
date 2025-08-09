@@ -1,4 +1,5 @@
 ## Notes
+These commands have been tested on the pioneer in roblab, running Ubuntu 24 on host
 
 ## Docker
 Building:
@@ -17,12 +18,17 @@ If you need it:
 Remove dangling images (indicated as <none>:<none> though not all these may be dangling):
 `docker rmi $(docker images -f "dangling=true" -q)`
 
-If you need to run GUI and it's not working (e.g. Authorisation error, can't open display) run this in host:
-`xhost +local:docker`
-
 For attaching to an already running container:
  - Check the container id: `sudo docker compose ps -a`
  - Attach to it `sudo docker compose attach <id>`
+
+## Using GUI in docker
+If you need to run GUI and it's not working (e.g. Authorisation error, can't open display) run this in host:
+`xhost +local:docker`
+
+## RVIS
+Use: `ros2 run rviz2 rviz2`
+If it doesn't open see the above heading.
 
 ## Lidar
 Package:`ros-humble-sick_scan_xd`

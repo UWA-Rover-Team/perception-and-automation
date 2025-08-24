@@ -20,20 +20,20 @@ https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html
 ## Sourcing ROS 2
 ROS has to sourced in every new terminal, if you don't want to keep doing this open `.bashrc` and add to the end:
 
-```
+``` bash
 source /opt/ros/humble/setup.bash
 ```
 
 ## Creating a workspace
 
-```
+``` bash
 mkdir -p ./<workspace>/src
 ```
 
 ## Creating a package in a workspace
 In `src`:
 
-```
+``` bash
 ros2 pkg create --build-type ament_python --license Apache-2.0 <package_name>
 ```
 
@@ -58,19 +58,19 @@ The node name can be the same as the script name, or `<script_name>_node`
 
 In `<workspace>`: 
 
-```
+``` bash
 colcon build (optional: --packages-select [packages])
 ```
 
 
-```
+``` bash
 source install/setup.bash
 ```
 
 ## Running a node
 In `<workspace>`: 
 
-```
+``` bash
 ros2 run <package> <node_name>
 ```
 
@@ -80,7 +80,7 @@ The node name is what you registered in `setup.py`.
 The launch files should be in the package  `launch_bringup ` in a folder called `launch`. You can launch with:
 
 In `<workspace>`: 
-```
+``` bash
 ros2 launch launch_bringup <launch_file>.py
 ```
 
@@ -100,14 +100,14 @@ You don't need to register the entry point.
 ## Installing packages
 If you want to install a package, check if it exists:
 
-```
+``` bash
 ros2 pkg --help 
 ros2 pkg prefix <package_name>
 ```
 
 You can try to install it with:
 
-``` 
+``` bash
 sudo apt install ros-<distro>-<package_name>
 ```
 

@@ -6,13 +6,13 @@ Building:
 `sudo docker build -t pioneer_urt .`
 pioneer_urt is the name of the image
 
-To run in background (don't use this normally if want to run commands in container):
-`docker compose up`
-`docker compose down`
-
 To enter container:
 `sudo docker compose run --rm base`
 base is the name of the service specified in the compose file (services)
+
+To run in background (don't use this normally if want to run commands in container):
+`docker compose up`
+`docker compose down`
 
 If you need it:
 Remove dangling images (indicated as <none>:<none> though not all these may be dangling):
@@ -85,3 +85,11 @@ Joystick configuration (config/joystick.yaml):
 
 You can check what the joystick buttons correspond to by looking at the `/cmd_vel` topic (linear x is forward, and angular z means it's rotating around it's z-axis)
 
+## 3D LiDAR
+Hesai: https://github.com/HesaiTechnology/HesaiLidar_ROS_2.0
+Build:
+`colcon build`
+`. install/local_setup.bash`
+
+SLAM: https://github.com/rsasaki0109/lidarslam_ros2
+Build: `colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release`

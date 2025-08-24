@@ -1,8 +1,0 @@
-digraph G {
-"map" -> "base_link"[label=" Broadcaster: default_authority\nAverage rate: 8.541\nBuffer length: 4.8\nMost recent transform: 1504712493.241344\nOldest transform: 1504712488.440924\n"];
-"base_link" -> "hesai_lidar"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
-edge [style=invis];
- subgraph cluster_legend { style=bold; color=black; label ="view_frames Result";
-"Recorded at time: 1754104173.5805705"[ shape=plaintext ] ;
-}->"map";
-}

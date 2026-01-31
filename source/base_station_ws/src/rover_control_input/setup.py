@@ -1,4 +1,6 @@
 from setuptools import find_packages, setup
+import os
+from glob import glob
 
 package_name = 'rover_control_input'
 
@@ -10,6 +12,7 @@ setup(
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
+        (os.path.join('share', package_name), glob('launch/*.launch.py')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -20,11 +23,10 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'subsystem_selector=rover_control_input.subsystem_select:main',
-            'drivetrain_control=rover_control_input.drivetrain_control:main',
-            'science_control=rover_control_input.science_control:main',
-            'manipulator_control=rover_control_input.manupulator_control:main',
-            'joy_test=rover_control_input.joy_test:main',
+            'subsystem_select = rover_control_input.subsystem_select:main',
+            'drivetrain_control = rover_control_input.drivetrain_control:main',
+            'science_control = rover_control_input.science_control:main',
+            'manipulator_control = rover_control_input.manipulator_control:main',
         ],
     },
 )

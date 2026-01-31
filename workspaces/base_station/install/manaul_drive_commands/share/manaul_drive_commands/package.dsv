@@ -1,6 +1,0 @@
-source;share/manaul_drive_commands/hook/pythonpath.ps1
-source;share/manaul_drive_commands/hook/pythonpath.dsv
-source;share/manaul_drive_commands/hook/pythonpath.sh
-source;share/manaul_drive_commands/hook/ament_prefix_path.ps1
-source;share/manaul_drive_commands/hook/ament_prefix_path.dsv
-source;share/manaul_drive_commands/hook/ament_prefix_path.sh

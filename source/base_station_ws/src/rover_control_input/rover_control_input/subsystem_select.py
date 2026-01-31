@@ -16,7 +16,7 @@ Joystick button mapping:
 import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import Joy
-from rover_control_input.msg import SubsystemSelectState
+from rover_utils_interfaces.msg import SubsystemSelectState
 
 
 class SubsystemSelectorNode(Node):

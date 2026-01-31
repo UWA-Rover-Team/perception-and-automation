@@ -3,11 +3,13 @@
 Science Control Node
 
 Subscribes to subsystem_select_state and executes science subsystem commands when active.
+SAFETY: Respects comms_lost_signal from rover health monitor - stops on comms loss.
 """
 
 import rclpy
 from rclpy.node import Node
-from rover_control_input.msg import SubsystemSelectState
+from std_msgs.msg import Bool
+from rover_utils_interfaces.msg import SubsystemSelectState
 
 
 class ScienceControlNode(Node):
@@ -26,6 +28,14 @@ class ScienceControlNode(Node):
             10
         )
 
+        # SAFETY: Subscribe to comms_lost_signal from rover health monitor
+        self.comms_lost_sub = self.create_subscription(
+            Bool,
+            'comms_lost_signal',
+            self.comms_lost_callback,
+            10
+        )
+
         # TODO: Create publisher for science commands
         # self.science_pub = self.create_publisher(
         #     <YourScienceMsgType>,
@@ -33,26 +43,45 @@ class ScienceControlNode(Node):
         #     10
         # )
 
+        self.comms_lost = False  # SAFETY: Comms health flag
         self.get_logger().info('Science Control Node initialized')
 
     def subsystem_callback(self, msg: SubsystemSelectState):
         """
         Handle subsystem state updates.
 
-        Only processes joystick input when this subsystem is active.
+        Only processes joystick input when this subsystem is active and comms are OK.
         """
+        # SAFETY: Check comms first
+        if self.comms_lost:
+            self.get_logger().warn(
+                'COMMS LOST: Science subsystem ignoring commands'
+            )
+            return
+
         # Only process if science is active
         if msg.active_subsystem != self.SUBSYSTEM_ID:
             return
 
         joy_data = msg.joy_data
 
-
         # TODO: Create science command from joystick data
         # cmd_msg = <YourScienceMsgType>()
         # cmd_msg.param1 = left_stick_y
         # cmd_msg.param2 = right_stick_y
         # self.science_pub.publish(cmd_msg)
+
+    def comms_lost_callback(self, msg: Bool):
+        """
+        SAFETY CRITICAL: Handle comms loss signal from rover health monitor.
+        """
+        self.comms_lost = msg.data
+        if self.comms_lost:
+            self.get_logger().critical(
+                'COMMS LOST DETECTED: Science subsystem will enter safe state'
+            )
+        else:
+            self.get_logger().info('Comms restored - Science subsystem resuming normal operation')
 
 
 def main(args=None):

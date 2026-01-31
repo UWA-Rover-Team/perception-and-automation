@@ -9,7 +9,8 @@ with velocity data and mode/speed control parameters.
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
-from rover_control_input.msg import SubsystemSelectState, DrivetrainCmd
+from std_msgs.msg import Bool
+from rover_utils_interfaces.msg import SubsystemSelectState, DrivetrainCmd
 
 
 class DrivetrainControlNode(Node):
@@ -43,6 +44,15 @@ class DrivetrainControlNode(Node):
             10
         )
 
+        # SAFETY: Subscribe to comms_lost_signal from rover health monitor
+        # When comms are lost, the rover must stop immediately
+        self.comms_lost_sub = self.create_subscription(
+            Bool,
+            'comms_lost_signal',
+            self.comms_lost_callback,
+            10
+        )
+
         # Create publisher for custom drivetrain commands
         self.drivetrain_pub = self.create_publisher(
             DrivetrainCmd,
@@ -57,6 +67,7 @@ class DrivetrainControlNode(Node):
         self.deadman_active = False
         self.current_mode = self.MODE_NORMAL
         self.speed_factor = 0.5 # Default speed factor
+        self.comms_lost = False  # SAFETY: Comms health flag
 
         self.get_logger().info('Drivetrain Control Node initialized')
 
@@ -95,13 +106,49 @@ class DrivetrainControlNode(Node):
             self.speed_factor = 0.5  # Default speed factor
         
 
+    def comms_lost_callback(self, msg: Bool):
+        self.comms_lost = msg.data
+        if self.comms_lost:
+            self.get_logger().error(
+                'COMMS LOST DETECTED: Drivetrain will enter safe state'
+            )
+        else:
+            self.get_logger().info('Comms restored - Drivetrain resuming normal operation')
+
     def cmd_vel_callback(self, msg: Twist):
+        if self.comms_lost:
+            self.get_logger().warn(
+                'COMMS LOST: Drivetrain ignoring commands - publishing zero velocity'
+            )
+            # Publish zero velocity to stop the rover
+            cmd = DrivetrainCmd()
+            cmd.linear = 0.0
+            cmd.angular = 0.0
+            cmd.speed_factor = 0.0
+            cmd.mode = self.MODE_NORMAL
+            self.drivetrain_pub.publish(cmd)
+            return
+
         # Check deadman switch FIRST - do not forward any commands without it
         if not self.deadman_active:
+            # Publish zero velocity to stop the rover
+            cmd = DrivetrainCmd()
+            cmd.linear = 0.0
+            cmd.angular = 0.0
+            cmd.speed_factor = 0.0
+            cmd.mode = self.MODE_NORMAL
+            self.drivetrain_pub.publish(cmd)
             return
 
         # Only forward commands if drivetrain is active
         if not self.is_drivetrain_active:
+            # send zero velocity to stop the rover
+            cmd = DrivetrainCmd()
+            cmd.linear = 0.0
+            cmd.angular = 0.0
+            cmd.speed_factor = 0.0
+            cmd.mode = self.MODE_NORMAL
+            self.drivetrain_pub.publish(cmd)
             return
 
         # Create custom drivetrain command

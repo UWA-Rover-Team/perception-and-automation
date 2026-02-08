@@ -83,14 +83,14 @@ class RoverHealthMonitor(Node):
         self.last_base_heartbeat_time = self.get_clock().now()
         
         # Detect sequence gaps
-        if msg.sequence_number > self.last_sequence_received:
-            self.last_sequence_received = msg.sequence_number
-        else:
-            self.get_logger().warn(
-                f'Base station heartbeat sequence gap detected: '
-                f'expected {self.last_sequence_received + 1}, '
-                f'got {msg.sequence_number}'
-            )
+        # if msg.sequence_number > self.last_sequence_received:
+        #     self.last_sequence_received = msg.sequence_number
+        # else:
+        #     self.get_logger().warn(
+        #         f'Base station heartbeat sequence gap detected: '
+        #         f'expected {self.last_sequence_received + 1}, '
+        #         f'got {msg.sequence_number}'
+        #     )
         
         # Update base station status
         was_alive = self.base_station_alive

@@ -27,10 +27,10 @@ class SubsystemSelectorNode(Node):
     MANIPULATOR = 2
 
     # Joystick button mappings (adjust these based on your controller)
-    BUTTON_DEADMAN = 1        # TODO
-    BUTTON_DRIVETRAIN = 2     # TODO
-    BUTTON_SCIENCE = 3        # TODO
-    BUTTON_MANIPULATOR = 4    # TODO
+    BUTTON_DEADMAN = 0        # Trigger button (must be held for commands to be active)
+    BUTTON_DRIVETRAIN = 2     # Set to button 3 
+    BUTTON_SCIENCE = 5        # Set to button 6
+    BUTTON_MANIPULATOR = 3    # Set to button 4
 
     def __init__(self):
         super().__init__('subsystem_selector')

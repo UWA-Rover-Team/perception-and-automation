@@ -87,7 +87,7 @@ class DrivetrainCANOutNode(Node):
 		self.ramp_rate = float(self.get_parameter('ramp_rate_rpm_per_sec').value)
 		self.update_rate = float(self.get_parameter('update_rate').value)
 
-		# Motor layout - update IDs to match your hardware##############################################
+		# Motor layout - update IDs to match your hardware############################################## MATCH TO PROPER CAN IDS
 		self.motors = [
 			Motor(51, 'back_right'),
 			Motor(52, 'back_left'),
@@ -129,8 +129,8 @@ class DrivetrainCANOutNode(Node):
 		Mixing used: left = linear - angular, right = linear + angular
 		The `speed_factor` field in DrivetrainCmd scales the overall magnitude (0.0-1.0).
 		"""
-		linear = float(msg.linear)
-		angular = float(msg.angular)
+		linear = max(-0.7, min(0.7, msg.linear)) / 0.7
+		angular = max(-0.4, min(0.4, msg.angular)) / 0.4
 		speed_factor = float(msg.speed_factor) if hasattr(msg, 'speed_factor') else 1.0
 
 		# Simple differential mixing, scaled by speed_factor

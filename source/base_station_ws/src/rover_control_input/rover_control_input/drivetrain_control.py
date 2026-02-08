@@ -22,8 +22,8 @@ class DrivetrainControlNode(Node):
     MODE_TRACTION = 1
 
     # Button mappings
-    BUTTON_TRACTION = 2       # BUTTON FOR TRACTION MODE (TODO)
-    BUTTON_SPEED_DIAL = 3    # AXIS FOR SPEED DIAL (TODO)
+    BUTTON_TRACTION = 1       # BUTTON FOR TRACTION MODE 
+    BUTTON_SPEED_DIAL = 3    # AXIS FOR SPEED DIAL
 
     def __init__(self):
         super().__init__('drivetrain_control')
@@ -130,19 +130,8 @@ class DrivetrainControlNode(Node):
             return
 
         # Check deadman switch FIRST - do not forward any commands without it
-        if not self.deadman_active:
+        if not self.deadman_active or not self.is_drivetrain_active:
             # Publish zero velocity to stop the rover
-            cmd = DrivetrainCmd()
-            cmd.linear = 0.0
-            cmd.angular = 0.0
-            cmd.speed_factor = 0.0
-            cmd.mode = self.MODE_NORMAL
-            self.drivetrain_pub.publish(cmd)
-            return
-
-        # Only forward commands if drivetrain is active
-        if not self.is_drivetrain_active:
-            # send zero velocity to stop the rover
             cmd = DrivetrainCmd()
             cmd.linear = 0.0
             cmd.angular = 0.0

@@ -129,7 +129,7 @@ class DrivetrainCANOutNode(Node):
 		Mixing used: left = linear - angular, right = linear + angular
 		The `speed_factor` field in DrivetrainCmd scales the overall magnitude (0.0-1.0).
 		"""
-		linear = max(-0.7, min(0.7, msg.linear)) / 0.7
+		linear = max(-0.7, min(0.7, msg.linear)) / 0.7 # scale to -1.0 to 1.0, because cmd_vel publishes from -0.7 to 0.7 m/s.
 		angular = max(-0.4, min(0.4, msg.angular)) / 0.4
 		speed_factor = float(msg.speed_factor) if hasattr(msg, 'speed_factor') else 1.0
 

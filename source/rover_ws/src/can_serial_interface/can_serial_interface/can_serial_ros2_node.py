@@ -38,6 +38,7 @@ class CANSerialROS2Node(Node):
 
         # Get parameters
         self.can_port = self.declare_parameter('can_port', '/dev/ttyUSB0').value
+        #############################################################################
         self.can_baudrate = self.declare_parameter('can_baudrate', 2_000_000).value
         self.debug_rx = self.declare_parameter('debug_rx', False).value
         self.debug_tx = self.declare_parameter('debug_tx', False).value

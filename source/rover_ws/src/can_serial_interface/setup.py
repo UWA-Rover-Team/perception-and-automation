@@ -24,7 +24,7 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'can_serial_interface=can_serial_interface.can_serial_ros2_node:main',
+            'can_serial_ros2_node=can_serial_interface.can_serial_ros2_node:main',
         ],
     },
 )

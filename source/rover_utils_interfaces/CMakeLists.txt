@@ -12,6 +12,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/SubsystemSelectState.msg"
   "msg/Heartbeat.msg"
   "msg/CANMessage.msg"
+  "msg/ManipCmd.msg"
   DEPENDENCIES sensor_msgs std_msgs geometry_msgs
 )
 

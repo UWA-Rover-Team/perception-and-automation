@@ -5,11 +5,10 @@
   <version>0.0.0</version>
   <description>CAN serial interface bridge for rover subsystem communication</description>
   <maintainer email="agni.gango@gmail.com">agni</maintainer>
-  <license>Apache License 2.0</license>
 
-  <depend>rclpy</depend>
-  <depend>rover_utils_interfaces</depend>
-  <depend>std_msgs</depend>
+  <!-- build tool -->
+  <buildtool_depend>ament_python</buildtool_depend>
+  <license>Apache License 2.0</license>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>
@@ -17,6 +16,9 @@
   <test_depend>python3-pytest</test_depend>
 
   <exec_depend>rover_utils_interfaces</exec_depend>
+  <exec_depend>pyserial</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
 
   <export>
     <build_type>ament_python</build_type>

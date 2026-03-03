@@ -12,7 +12,6 @@ Features:
 """
 
 import time
-import math
 import rclpy
 from rclpy.node import Node
 from std_msgs.msg import Bool
@@ -24,52 +23,27 @@ CMD_SET_SPEED = 0xC1
 
 # Defaults (tunable via parameters)
 DEFAULT_MAX_RPM = 50.0
-DEFAULT_RAMP_RATE_RPM_PER_SEC = 100.0
-
 
 
 class Motor:
-	"""Represents a single motor with ramping behaviour."""
+	"""Represents a motor and helper to build CAN speed messages."""
 
 	def __init__(self, motor_id: int, location: str = ""):
 		self.motor_id = int(motor_id)
 		self.location = location
-		self.current_rpm = 0.0
-		self.target_rpm = 0.0
 
-	def set_target(self, rpm: float, max_rpm: float):
-		# clamp target
-		self.target_rpm = max(-max_rpm, min(max_rpm, float(rpm)))
+	def make_speed_message(self, rpm: float) -> CANMessage:
+		"""Create a CANMessage to set motor speed to `rpm`.
 
-	def update(self, dt: float, ramp_rate: float) -> bool:
-		"""Step current_rpm towards target_rpm by ramp_rate*dt. Return True if changed."""
-		if dt <= 0:
-			return False
-
-		delta_allowed = ramp_rate * dt
-		diff = self.target_rpm - self.current_rpm
-		if abs(diff) <= 1e-3:
-			return False
-
-		if abs(diff) <= delta_allowed:
-			self.current_rpm = self.target_rpm
-		else:
-			self.current_rpm += math.copysign(delta_allowed, diff)
-
-		return True
-
-	def make_can_message(self) -> CANMessage:
-		"""Create a CANMessage to set motor speed to current_rpm."""
-		# Motor protocol expects speed as int(rpm*100) signed 4 bytes little-endian
-		speed_int = int(self.current_rpm * 100)
+		The protocol encodes speed as int(rpm*100) in 4-byte little-endian signed.
+		"""
+		speed_int = int(rpm)
 		speed_bytes = speed_int.to_bytes(4, byteorder='little', signed=True)
 
 		msg = CANMessage()
 		msg.can_id = self.motor_id
 		msg.command = CMD_SET_SPEED
-		# payload is raw speed bytes (command is set in msg.command)
 		msg.payload = list(speed_bytes)
-		# No confirmation by default (fire-and-forget). Consumers can set timeout_ms if needed.
 		msg.timeout_ms = -1
 		return msg
 
@@ -80,12 +54,7 @@ class DrivetrainCANOutNode(Node):
 
 		# parameters
 		self.declare_parameter('max_rpm', DEFAULT_MAX_RPM)
-		self.declare_parameter('ramp_rate_rpm_per_sec', DEFAULT_RAMP_RATE_RPM_PER_SEC)
-		self.declare_parameter('update_rate', 20.0)  # Hz
-
 		self.max_rpm = float(self.get_parameter('max_rpm').value)
-		self.ramp_rate = float(self.get_parameter('ramp_rate_rpm_per_sec').value)
-		self.update_rate = float(self.get_parameter('update_rate').value)
 
 		# Motor layout - update IDs to match your hardware############################################## MATCH TO PROPER CAN IDS
 		self.motors = [
@@ -104,44 +73,34 @@ class DrivetrainCANOutNode(Node):
 		self.comms_lost_sub = self.create_subscription(Bool, 'comms_lost_signal', self.comms_lost_callback, 10)
 
 		# State
-		self.last_time = time.time()
 		self.comms_lost = False
 
-		# Timer for periodic updates (ramping + publishing)
-		period = 1.0 / max(1.0, self.update_rate)
-		self.create_timer(period, self._update_motors)
-
-		self.get_logger().info(f'Drivetrain CAN Out initialized (max_rpm={self.max_rpm}, ramp_rate={self.ramp_rate} RPM/s)')
+		self.get_logger().info(f'Drivetrain CAN Out initialized (max_rpm={self.max_rpm})')
 
 	def comms_lost_callback(self, msg: Bool):
-		"""SAFETY CRITICAL: Stop all motors when comms are lost."""
+		"""SAFETY CRITICAL: Stop all motors when comms are lost by publishing zero speeds."""
 		self.comms_lost = msg.data
 		if self.comms_lost:
 			self.get_logger().error('COMMS LOST - stopping all motors immediately')
 			for m in self.motors:
-				m.set_target(0.0, self.max_rpm)
+				can_msg = m.make_speed_message(0.0)
+				self.can_tx_pub.publish(can_msg)
 		else:
 			self.get_logger().info('Comms restored - drivetrain resuming normal operation')
 
 	def drivetrain_cmd_callback(self, msg: DrivetrainCmd):
-		"""Convert incoming DrivetrainCmd to target RPMs for each motor.
+		"""Convert incoming DrivetrainCmd to immediate RPM CAN messages.
 
-		Mixing used: left = linear - angular, right = linear + angular
-		The `speed_factor` field in DrivetrainCmd scales the overall magnitude (0.0-1.0).
+		This removes ramping: commands are clamped to `max_rpm` and sent
+		immediately as CAN set-speed frames.
 		"""
-		linear = max(-0.7, min(0.7, msg.linear)) / 0.7 # scale to -1.0 to 1.0, because cmd_vel publishes from -0.7 to 0.7 m/s.
+		linear = max(-0.7, min(0.7, msg.linear)) / 0.7
 		angular = max(-0.4, min(0.4, msg.angular)) / 0.4
 		speed_factor = float(msg.speed_factor) if hasattr(msg, 'speed_factor') else 1.0
 
-		# Simple differential mixing, scaled by speed_factor
 		left_command = (linear - angular) * self.max_rpm * speed_factor
 		right_command = (linear + angular) * self.max_rpm * speed_factor
 
-		# Assign to motors (assuming motor order: BR, BL, FR, FL)
-		# back_right(51) -> right_command
-		# back_left(52)  -> left_command
-		# front_right(53)-> right_command
-		# front_left(54) -> left_command
 		mapping = {
 			'back_right': right_command,
 			'back_left': left_command,
@@ -151,20 +110,12 @@ class DrivetrainCANOutNode(Node):
 
 		for m in self.motors:
 			tgt = mapping.get(m.location, 0.0)
-			m.set_target(tgt, self.max_rpm)
+			# clamp and publish immediately
+			clamped = max(-self.max_rpm, min(self.max_rpm, float(tgt)))
+			can_msg = m.make_speed_message(clamped)
+			self.can_tx_pub.publish(can_msg)
 
-	def _update_motors(self):
-		now = time.time()
-		dt = now - self.last_time if self.last_time else 0.0
-		self.last_time = now
-
-		for m in self.motors:
-			changed = m.update(dt, self.ramp_rate)
-			# publish whenever speed changed (or periodically could be added)
-			if changed:
-				can_msg = m.make_can_message()
-				self.can_tx_pub.publish(can_msg)
-				self.get_logger().debug(f'Published motor {m.location} (ID {m.motor_id}) RPM={m.current_rpm:.2f}')
+		# ramping removed; immediate publish on command
 
 
 def main(args=None):

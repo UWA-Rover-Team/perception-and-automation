@@ -9,7 +9,7 @@ SAFETY: Respects comms_lost_signal from rover health monitor - stops on comms lo
 import rclpy
 from rclpy.node import Node
 from std_msgs.msg import Bool
-from rover_utils_interfaces.msg import SubsystemSelectState
+from rover_utils_interfaces.msg import SubsystemSelectState, ManipCmd
 
 
 class ManipulatorControlNode(Node):
@@ -19,6 +19,9 @@ class ManipulatorControlNode(Node):
 
     def __init__(self):
         super().__init__('manipulator_control')
+
+        # a parameter for max joint velocity, default 5
+        self.declare_parameter('max_joint_velocity', 5)
 
         # Subscribe to subsystem state
         self.subsystem_sub = self.create_subscription(
@@ -37,11 +40,11 @@ class ManipulatorControlNode(Node):
         )
 
         # TODO: Create publisher for manipulator commands
-        # self.manipulator_pub = self.create_publisher(
-        #     <YourManipulatorMsgType>,
-        #     'manipulator_cmd',
-        #     10
-        # )
+        self.manipulator_pub = self.create_publisher(
+            ManipCmd,
+            'manipulator_cmd',
+            10
+        )
 
         self.comms_lost = False  # SAFETY: Comms health flag
         self.get_logger().info('Manipulator Control Node initialized')
@@ -54,7 +57,7 @@ class ManipulatorControlNode(Node):
         """
         # SAFETY: Check comms first
         if self.comms_lost:
-            self.get_logger().warn(
+            self.get_logger().warning(
                 'COMMS LOST: Manipulator subsystem ignoring commands'
             )
             return
@@ -65,13 +68,33 @@ class ManipulatorControlNode(Node):
 
         joy_data = msg.joy_data
 
-        # TODO: Create manipulator command from joystick data
-        # cmd_msg = <YourManipulatorMsgType>()
-        # cmd_msg.joint1_speed = left_stick_y
-        # cmd_msg.joint2_speed = right_stick_y
-        # cmd_msg.joint3_speed = left_stick_x
-        # cmd_msg.gripper_cmd = rt_trigger
-        # self.manipulator_pub.publish(cmd_msg)
+        # Check for active joint and latch: 
+        active_joint = None
+        if joy_data.buttons[11]:  # Button 12
+            active_joint = ManipCmd.BASE
+        elif joy_data.buttons[10]:  # Button 11
+            active_joint = ManipCmd.SHOULDER
+        elif joy_data.buttons[9]:  # Button 10
+            active_joint = ManipCmd.ELBOW
+        elif joy_data.buttons[8]:  # Button 9
+            active_joint = ManipCmd.WRIST
+        elif joy_data.buttons[7]:  # Button 8
+            active_joint = ManipCmd.YAW    
+        elif joy_data.buttons[6]:  # Button 7 
+            active_joint = ManipCmd.ROLL
+        
+
+        # map -1 to 1, to 0 to 100 ints. 
+        gripper_state = int((joy_data.axes[3] + 1) / 2 * 100)
+
+        # map -1 to 1, to -5 to 5 ints.
+        joint_vel = int(joy_data.axes[0] * self.get_parameter('max_joint_velocity').get_parameter_value().integer_value)
+
+        cmd_msg = ManipCmd()
+        cmd_msg.active_joint = active_joint
+        cmd_msg.joint_velocity = joint_vel
+        cmd_msg.gripper_state = gripper_state
+        self.manipulator_pub.publish(cmd_msg)
 
     def comms_lost_callback(self, msg: Bool):
         """

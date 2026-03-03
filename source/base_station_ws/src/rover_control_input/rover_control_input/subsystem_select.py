@@ -80,7 +80,7 @@ class SubsystemSelectorNode(Node):
                         self.active_subsystem = self.DRIVETRAIN
                         self.get_logger().info('Switched to: DRIVETRAIN')
             else:
-                self.get_logger().warn('BUTTON_DRIVETRAIN index out of range for joystick buttons')
+                self.get_logger().warning('BUTTON_DRIVETRAIN index out of range for joystick buttons')
 
             if len(msg.buttons) > self.BUTTON_SCIENCE:
                 if self._is_button_pressed(msg.buttons[self.BUTTON_SCIENCE], self.BUTTON_SCIENCE):
@@ -88,7 +88,7 @@ class SubsystemSelectorNode(Node):
                         self.active_subsystem = self.SCIENCE
                         self.get_logger().info('Switched to: SCIENCE')
             else:
-                self.get_logger().warn('BUTTON_SCIENCE index out of range for joystick buttons')
+                self.get_logger().warning('BUTTON_SCIENCE index out of range for joystick buttons')
 
             if len(msg.buttons) > self.BUTTON_MANIPULATOR:
                 if self._is_button_pressed(msg.buttons[self.BUTTON_MANIPULATOR], self.BUTTON_MANIPULATOR):
@@ -96,7 +96,7 @@ class SubsystemSelectorNode(Node):
                         self.active_subsystem = self.MANIPULATOR
                         self.get_logger().info('Switched to: MANIPULATOR')
             else:
-                self.get_logger().warn('BUTTON_MANIPULATOR index out of range for joystick buttons')
+                self.get_logger().warning('BUTTON_MANIPULATOR index out of range for joystick buttons')
 
         # Update button states for next callback
         self._update_button_states(msg)

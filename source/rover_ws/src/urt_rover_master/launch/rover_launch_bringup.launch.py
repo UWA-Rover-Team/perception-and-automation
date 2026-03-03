@@ -9,13 +9,13 @@ from launch_ros.actions import Node
 def generate_launch_description():
 
     # add two launch arguments
-    DeclareLaunchArgument(
+    declare_can_port = DeclareLaunchArgument(
         'CAN_COMPORT',
         default_value='/dev/ttyUSB0',
         description='Serial port for CAN interface'
     )
 
-    DeclareLaunchArgument(
+    declare_can_baud = DeclareLaunchArgument(
         'CAN_BAUD_RATE', 
         default_value='115200',
         description='Baud rate for CAN interface'
@@ -37,22 +37,33 @@ def generate_launch_description():
         emulate_tty=True
     )
 
-    can_serial_bridge_launch = Node(
-        package='can_serial_interface',
-        executable='can_serial_interface',
-        name= 'can_serial_interface',
+    manip_control_node = Node(
+        package='rover_control_outputs',
+        executable='manip_control_out',
+        name='manip_control_out',
         output='screen',
-        parameters=[{
-            'comport': LaunchConfiguration('CAN_COMPORT'),
-            'baud_rate': LaunchConfiguration('CAN_BAUD_RATE')
-        }],
         emulate_tty=True
     )
 
+    can_serial_bridge_launch = Node(
+        package='can_serial_interface',
+        executable='can_serial_ros2_node',
+        name='can_serial_interface',
+        output='screen',
+        parameters=[{
+            'can_port': LaunchConfiguration('CAN_COMPORT'),
+            'can_baudrate': LaunchConfiguration('CAN_BAUD_RATE'),
+        }],
+        emulate_tty=True,
+    )
+
     return LaunchDescription([
+        declare_can_port,
+        declare_can_baud,
         health_monitor_node,
         drive_control_node,
-        # can_serial_bridge_launch
+        can_serial_bridge_launch,
+        manip_control_node,
     ])
 
 

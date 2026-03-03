@@ -63,7 +63,7 @@ class RoverHealthMonitor(Node):
             f'(heartbeat period: {self.HEARTBEAT_PERIOD}s, '
             f'timeout: {self.HEARTBEAT_TIMEOUT}s)'
         )
-        self.get_logger().warn(
+        self.get_logger().warning(
             'SAFETY CRITICAL: Rover will enter safe state on base station timeout'
         )
 
@@ -142,14 +142,14 @@ class RoverHealthMonitor(Node):
                 )
         else:
             # Normal operation - comms are good
-            if self.comms_lost:
+                if self.comms_lost:
                 # Transient timeout that recovered
-                self.comms_lost = False
-                self.base_station_alive = True
-                self.get_logger().warn(
-                    f'Comms timeout resolved after {elapsed:.2f}s - '
-                    f'resuming normal operation'
-                )
+                    self.comms_lost = False
+                    self.base_station_alive = True
+                    self.get_logger().warning(
+                        f'Comms timeout resolved after {elapsed:.2f}s - '
+                        f'resuming normal operation'
+                    )
 
 
 def main(args=None):

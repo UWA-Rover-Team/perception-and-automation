@@ -54,7 +54,7 @@ class ScienceControlNode(Node):
         """
         # SAFETY: Check comms first
         if self.comms_lost:
-            self.get_logger().warn(
+            self.get_logger().warning(
                 'COMMS LOST: Science subsystem ignoring commands'
             )
             return

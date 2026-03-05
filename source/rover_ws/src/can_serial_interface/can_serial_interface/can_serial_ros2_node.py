@@ -128,3 +128,12 @@ def main(args=None):
 
 if __name__ == '__main__':
     main()
+
+
+#[manip_control_out-4] [WARN] [1772709726.810509743] [manip_control_out]: Invalid joint ID in ManipCmd: 99
+# [manip_control_out-4] [WARN] [1772709726.826580294] [manip_control_out]: Invalid joint ID in ManipCmd: 99
+# [can_serial_ros2_node-3] ✗ Error sending: write failed: [Errno 5] Input/output error
+# [can_serial_ros2_node-3] ✗ Error sending: write failed: [Errno 5] Input/output error
+# [can_serial_ros2_node-3] ✗ Error sending: write failed: [Errno 5] Input/output error
+# [can_serial_ros2_node-3] ✗ Error sending: write failed: [Errno 5] Input/output error
+# [can_serial_ros2_node-3] ✗ Error sending: write failed: [Errno 5] Input/output error

@@ -69,7 +69,7 @@ class ManipulatorControlNode(Node):
         joy_data = msg.joy_data
 
         # Check for active joint and latch: 
-        active_joint = None
+        active_joint = ManipCmd.DEFAULT
         if joy_data.buttons[11]:  # Button 12
             active_joint = ManipCmd.BASE
         elif joy_data.buttons[10]:  # Button 11
@@ -92,7 +92,7 @@ class ManipulatorControlNode(Node):
 
         cmd_msg = ManipCmd()
         cmd_msg.joint_name = active_joint
-        cmd_msg.joint_velocity = joint_vel
+        cmd_msg.velocity= joint_vel
         cmd_msg.gripper_state = gripper_state
         self.manipulator_pub.publish(cmd_msg)
 

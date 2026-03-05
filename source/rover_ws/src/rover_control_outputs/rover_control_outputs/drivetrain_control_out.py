@@ -58,10 +58,10 @@ class DrivetrainCANOutNode(Node):
 
 		# Motor layout - update IDs to match your hardware############################################## MATCH TO PROPER CAN IDS
 		self.motors = [
-			Motor(51, 'back_right'),
-			Motor(52, 'back_left'),
-			Motor(53, 'front_right'),
-			Motor(54, 'front_left'),
+			Motor(254, 'back_right'),
+			Motor(253, 'back_left'),
+			Motor(252, 'front_right'),
+			Motor(251, 'front_left'),
 		]
 		#################################################################################################
 

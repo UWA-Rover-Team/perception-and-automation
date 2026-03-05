@@ -91,7 +91,7 @@ class ManipulatorControlNode(Node):
         joint_vel = int(joy_data.axes[0] * self.get_parameter('max_joint_velocity').get_parameter_value().integer_value)
 
         cmd_msg = ManipCmd()
-        cmd_msg.active_joint = active_joint
+        cmd_msg.joint_name = active_joint
         cmd_msg.joint_velocity = joint_vel
         cmd_msg.gripper_state = gripper_state
         self.manipulator_pub.publish(cmd_msg)

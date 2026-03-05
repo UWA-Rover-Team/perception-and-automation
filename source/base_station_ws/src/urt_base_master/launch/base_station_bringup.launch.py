@@ -10,8 +10,8 @@ def generate_launch_description():
 
     health_monitor_node = Node(
         package='urt_base_master',
-        executable='health_monitor',
-        name='health_monitor',
+        executable='health_monitor_base',
+        name='health_monitor_base',
         output='screen',
         emulate_tty=True
     )

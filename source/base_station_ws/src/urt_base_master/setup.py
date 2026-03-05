@@ -23,7 +23,7 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'health_monitor=urt_base_master.health_monitor:main',
+            'health_monitor_base=urt_base_master.health_monitor_base:main',
         ],
     },
 )

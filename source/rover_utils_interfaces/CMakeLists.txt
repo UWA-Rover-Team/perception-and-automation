@@ -13,6 +13,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/Heartbeat.msg"
   "msg/CANMessage.msg"
   "msg/ManipCmd.msg"
+  "msg/ScienceCmd.msg"
   DEPENDENCIES sensor_msgs std_msgs geometry_msgs
 )
 

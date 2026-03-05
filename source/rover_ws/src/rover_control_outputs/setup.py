@@ -26,7 +26,7 @@ setup(
         'console_scripts': [
             'drivetrain_control_out=rover_control_outputs.drivetrain_control_out:main',
             'manip_control_out=rover_control_outputs.manip_control_out:main',
-            # 'science_control_out=rover_control_outputs.science_control_out:main',
+            'science_control_out=rover_control_outputs.science_control_out:main',
         ],
     },
 )

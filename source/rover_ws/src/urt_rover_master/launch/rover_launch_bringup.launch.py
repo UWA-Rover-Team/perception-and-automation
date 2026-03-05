@@ -45,6 +45,14 @@ def generate_launch_description():
         emulate_tty=True
     )
 
+    science_control_out_node = Node(
+        package='rover_control_outputs',
+        executable='science_control_out',
+        name='science_control_out',
+        output='screen',
+        emulate_tty=True
+    )
+
     can_serial_bridge_launch = Node(
         package='can_serial_interface',
         executable='can_serial_ros2_node',
@@ -64,6 +72,7 @@ def generate_launch_description():
         drive_control_node,
         can_serial_bridge_launch,
         manip_control_node,
+        science_control_out_node,
     ])
 
 

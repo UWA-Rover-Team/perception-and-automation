@@ -1,0 +1,4 @@
+int8 drill_direction
+uint8 servo_position
+bool heater_on
+float32 z_axis_position

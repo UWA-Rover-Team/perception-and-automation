@@ -86,16 +86,29 @@ class CANSerialROS2Node(Node):
 
     # ------------------------------------------------------------------
     def _can_tx_callback(self, msg: CANMessage):
-        """Handle outgoing messages from other nodes."""
+        """Handle outgoing messages from other nodes.
+
+        Always build a contiguous data blob (command byte followed by
+        payload) and send using ``CANInterface.send_can_frame`` so that the
+        framing matches the working standalone script.  Log the prepared
+        data at debug level to aid troubleshooting.
+        """
         if not self.is_connected:
             self.get_logger().warning(
                 f'dropping TX to 0x{msg.can_id:03X}: adapter not connected'
             )
             return
 
-        payload = list(msg.payload) if msg.payload else []
+        data = bytes([msg.command])
+        if msg.payload:
+            data += bytes(msg.payload)
+
+        self.get_logger().debug(
+            f"CAN TX frame id=0x{msg.can_id:03X} data={data.hex().upper()}"
+        )
+
         try:
-            self.can.send_command(msg.can_id, msg.command, payload)
+            self.can.send_can_frame(msg.can_id, data)
         except Exception as e:
             self.get_logger().error(f'CAN send error: {e}')
             self.is_connected = False

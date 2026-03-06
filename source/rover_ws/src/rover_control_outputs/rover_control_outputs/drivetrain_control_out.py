@@ -35,9 +35,12 @@ class Motor:
 	def make_speed_message(self, rpm: float) -> CANMessage:
 		"""Create a CANMessage to set motor speed to `rpm`.
 
-		The protocol encodes speed as int(rpm*100) in 4-byte little-endian signed.
+		The protocol expects the value scaled by 100 (matching the user’s
+		standalone joystick script) and encoded as a 4-byte little-endian
+		signed integer.
 		"""
-		speed_int = int(rpm)
+		# apply same scaling used in the reference script
+		speed_int = int(rpm * 100)
 		speed_bytes = speed_int.to_bytes(4, byteorder='little', signed=True)
 
 		msg = CANMessage()

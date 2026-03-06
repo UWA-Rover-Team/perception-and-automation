@@ -168,15 +168,14 @@ class ManipCANOutNode(Node):
 
     # helper helpers ------------------------------------------------
     def _encode_velocity(self, velocity: int) -> list[int]:
-        """Map -100..100 to 4byte signed little endian representation."""
-        #my default motor rpm is 5, but can be lower. the velocity in the ManipCmd is -5 to 5, which is already motor rpm. 
-        """Encode raw motor RPM into 4-byte little-endian signed int.
+        """Encode velocity for transmission.
 
-        The caller provides velocity already in the motor's RPM units,
-        so this function performs no scaling and simply encodes the
-        integer value into four bytes.
+        The user’s standalone joystick script multiplies RPM by 100 before
+        sending; to remain compatible we apply the same scale factor here.
+        ``velocity`` is still interpreted in RPM units by the rest of the
+        node.
         """
-        speed_int = int(velocity)
+        speed_int = int(velocity * 100)
         return list(speed_int.to_bytes(4, byteorder='little', signed=True))
 
     def _publish_zero_and_brake(self, motor_id: int) -> None:

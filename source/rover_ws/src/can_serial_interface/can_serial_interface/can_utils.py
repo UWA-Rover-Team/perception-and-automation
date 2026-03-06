@@ -131,22 +131,57 @@ class CANInterface:
         except serial.SerialException as e:
             print(f"✗ Error sending: {e}")
             return False
-    
+
+    # ------------------------------------------------------------------
+    # convenience helpers matching user example
+    def send_can_frame(self, can_id: int, data: bytes):
+        """
+        Build and send a CAN frame exactly like the standalone script used by
+        the user.  Combines the command byte and any payload into a single
+        ``data`` argument and prints the raw frame for debugging.
+
+        Args:
+            can_id: 11bit CAN identifier
+            data: bytes to transmit (first byte typically a command code,
+                  remaining bytes payload)
+
+        Returns:
+            Number of bytes written, or ``False`` on failure.
+        """
+        # build type field: nibble high=0xC (standard frame), low=length
+        typ = (0xC << 4) | (len(data) & 0x0F)
+        frame = bytes([0xAA]) + bytes([typ])
+        frame += can_id.to_bytes(2, byteorder='little')
+        frame += data
+        frame += bytes([0x55])
+        print(f"Sent CAN Frame: {frame.hex().upper()}")
+        if not self.is_connected():
+            print("✗ Not connected to adapter")
+            return False
+        try:
+            return self.serial_conn.write(frame)
+        except serial.SerialException as e:
+            print(f"✗ Error sending: {e}")
+            return False
+
     def send_command(self, can_id, command, data_bytes=None, id_endian="little"):
         """
-        Send a command to a CAN device
-        
+        Convenience wrapper for ``send_can_frame`` that accepts a separate
+        command byte and optional payload list.  This is the interface used by
+        the ROS nodes; the resulting frame is identical to the one produced by
+        ``send_can_frame`` when ``data`` is ``bytes([command]) + payload``.
+
         Args:
             can_id: CAN device ID
             command: Command byte
             data_bytes: List of data bytes (optional)
-            id_endian: Byte order for CAN ID ("little" or "big")
-            
-        Returns:
-            True if sent successfully
+            id_endian: Byte order for CAN ID ("little" or "big"); ignored here
         """
-        message = self.build_message(can_id, command, data_bytes, id_endian=id_endian)
-        return self.send_raw(message)
+        # build a single-byte command + optional data payload
+        if data_bytes is None:
+            data_bytes = []
+        payload = bytes([command]) + bytes(data_bytes)
+        return self.send_can_frame(can_id, payload)
     
     # ===== RECEIVING MESSAGES =====
     

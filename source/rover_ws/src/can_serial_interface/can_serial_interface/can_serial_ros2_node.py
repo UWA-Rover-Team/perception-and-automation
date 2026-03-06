@@ -45,7 +45,7 @@ class CANSerialROS2Node(Node):
 
         # ROS pubs/subs ----------------------------------------------------
         self.can_rx_pub = self.create_publisher(CANMessage, 'can_rx_message', 10)
-        self.can_tx_sub = self.create_subscription(
+        self.can_tx_sub = self.create_subscription( 
             CANMessage, 'can_tx_message', self._can_tx_callback, 10
         )
         # self.can_request_sub = self.create_subscription(
@@ -80,6 +80,7 @@ class CANSerialROS2Node(Node):
 
     def _check_connection(self):
         """Verify adapter is still connected, reconnect if needed."""
+        self.get_logger().info("Checking le canny")
         if not self.is_connected or not self.can.is_connected():
             self.get_logger().warning('CAN not connected; attempting reconnect')
             self._connect()

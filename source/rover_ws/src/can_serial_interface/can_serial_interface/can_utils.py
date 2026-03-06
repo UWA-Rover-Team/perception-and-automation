@@ -47,6 +47,7 @@ class CANInterface:
     
     def is_connected(self):
         """Check if connected"""
+        
         return self.serial_conn is not None and self.serial_conn.is_open
     
     # ===== CHECKSUM CALCULATION =====

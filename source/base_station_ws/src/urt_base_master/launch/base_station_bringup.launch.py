@@ -24,7 +24,10 @@ def generate_launch_description():
                 'teleop-launch.py'
             ])
         ),
-        launch_arguments={'joy_config': 'xd3'}.items()
+        launch_arguments={
+            'joy_config': 'xd3',
+            'publish_rate': '100'  # 10 Hz
+            }.items()
     )
 
     # Subsystem selector node

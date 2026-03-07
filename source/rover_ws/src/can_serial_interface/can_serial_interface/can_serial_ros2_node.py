@@ -37,6 +37,9 @@ class CANSerialROS2Node(Node):
         # configuration ---------------------------------------------------
         self.can_port = self.declare_parameter('can_port', '/dev/ttyUSB0').value
         self.can_baudrate = self.declare_parameter('can_baudrate', 2_000_000).value
+        # the value used in the "set CAN baud rate" command; follow the
+        # Waveshare demo defaults (0x03 = 500k) but make it configurable.
+        self.can_bus_rate = int(self.declare_parameter('can_bus_rate', 0x03).value)
 
         # serial/CAN helper
         self.can = CANInterface(port=self.can_port, baudrate=self.can_baudrate)
@@ -65,6 +68,10 @@ class CANSerialROS2Node(Node):
         if self.can.open_port():
             self.is_connected = True
             self.get_logger().info('CAN adapter connected')
+            # immediately configure the on‑bus baud rate (and force variable
+            # protocol).  Ignore the return value; failure will surface when
+            # frames fail to transmit.
+            self.can.set_can_baudrate(self.can_bus_rate)
         else:
             self.is_connected = False
             self.get_logger().warning('Failed to open CAN port; retrying in 2s')
@@ -104,12 +111,15 @@ class CANSerialROS2Node(Node):
         if msg.payload:
             data += bytes(msg.payload)
 
+        # extended flag may not exist on older messages; default to False
+        extended = getattr(msg, 'extended', False)
+
         self.get_logger().debug(
-            f"CAN TX frame id=0x{msg.can_id:03X} data={data.hex().upper()}"
+            f"CAN TX frame id=0x{msg.can_id:03X} ``extended={extended}`` data={data.hex().upper()}"
         )
 
         try:
-            self.can.send_can_frame(msg.can_id, data)
+            self.can.send_can_frame(msg.can_id, data, extended=extended)
         except Exception as e:
             self.get_logger().error(f'CAN send error: {e}')
             self.is_connected = False

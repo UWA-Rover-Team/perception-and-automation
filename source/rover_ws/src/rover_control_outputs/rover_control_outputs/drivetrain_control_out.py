@@ -32,7 +32,7 @@ class Motor:
 		self.motor_id = int(motor_id)
 		self.location = location
 
-def make_speed_message(self, rpm: float, extended: bool = False) -> CANMessage:
+	def make_speed_message(self, rpm: float, extended: bool = False) -> CANMessage:
 		"""Create a CANMessage to set motor speed to `rpm`.
 	
 		The protocol expects the value scaled by 100 (matching the user’s

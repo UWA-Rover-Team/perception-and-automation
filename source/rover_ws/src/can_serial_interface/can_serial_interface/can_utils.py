@@ -11,7 +11,7 @@ import struct
 class CANInterface:
     """Handle all CAN communication"""
     
-    def __init__(self, port="COM6", baudrate=2000000):
+    def __init__(self, port="COM6", baudrate=100000):
         """
         Initialize CAN interface
         
@@ -39,7 +39,7 @@ class CANInterface:
             print(f"✗ Failed to connect: {e}")
             return False
 
-    def set_can_baudrate(self, rate_code: int = 0x03, extended_frame: bool = True,
+    def set_can_baudrate(self, rate_code: int = 0x03, extended_frame: bool = False,
                          can_mode: int = 0x00, auto_resend: int = 0x00):
         """Send the Waveshare 'set CAN baud rate' configuration packet.
 

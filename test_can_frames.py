@@ -1,170 +1,76 @@
-#!/usr/bin/env python3
-"""
-Test script to verify CAN frame generation without hardware.
+import serial
+import time
 
-Mocks the serial connection and prints the bytes that would be sent
-to the Waveshare adapter, so you can verify the framing is correct.
+print("The converter is equipped with two built - in conversion protocols, \none is a fixed 20 byte protocol and the other is a variable length protocol. \nPlease ensure that the variable length protocol is selected in the supporting software \nand click the Set and Start button to issue a configuration command to the converter")
 
-USAGE:
-  cd ~/Documents/rover2026/perception-and-automation/source/rover_ws
-  colcon build
-  source install/setup.bash
-  python3 ../../test_can_frames.py
-"""
+t = serial.Serial("/dev/ttyUSB0", 2000000)
 
-import sys
-import os
-
-# Try to import from ROS2 workspace first, fall back to source tree
-try:
-    from can_serial_interface.can_utils import CANInterface
-except ImportError:
-    # Add source tree path
-    repo_root = os.path.dirname(os.path.abspath(__file__))
-    sys.path.insert(0, os.path.join(repo_root, 'source/rover_ws/src/can_serial_interface'))
-    from can_serial_interface.can_utils import CANInterface
+print(t.portstr)
 
 
-def mock_serial_interface():
-    """Create a mock serial interface that captures output."""
-    class MockSerial:
-        def __init__(self):
-            self.is_open = True
-            self.written_data = []
-        
-        def write(self, data):
-            self.written_data.append(data)
-            print(f"  → {data.hex().upper()}")
-            return len(data)
-        
-        def flush(self):
-            pass
-    
-    return MockSerial()
+def calculate_checksum(data):
+    checksum = sum(data[2:])
+    return checksum & 0xff
 
 
-def test_standard_frame():
-    """Test standard (11-bit) frame."""
-    print("\n" + "="*70)
-    print("TEST 1: Standard Frame (11-bit ID)")
-    print("="*70)
-    
-    ci = CANInterface(port='/dev/ttyUSB0', baudrate=2_000_000)
-    ci.serial_conn = mock_serial_interface()
-    
-    print("Sending CAN ID 0xFB, command 0xC1, speed data [0x25, 0x00, 0x00, 0x00]")
-    print("(This is a motor speed command, 37.5 RPM)")
-    ci.send_can_frame(0xFB, bytes([0xC1, 0x25, 0x00, 0x00, 0x00]), extended=False)
-    
-    print("\nExpected: AA C5 FB 00 C1 25 00 00 00")
-    print("  AA = header")
-    print("  C5 = type byte (0xC << 4 | 5 bytes of data)")
-    print("  FB 00 = CAN ID 0xFB in little-endian (2 bytes)")
-    print("  C1 = command (set speed)")
-    print("  25 00 00 00 = speed value (little-endian signed int)")
+set_can_baudrate = [
+    0xaa,     #  0  Packet header
+    0x55,     #  1  Packet header
+    0x12,     #  3 Type: use variable protocol to send and receive data##  0x02- Setting (using fixed 20 byte protocol to send and receive data),   0x12- Setting (using variable protocol to send and receive data)##
+    0x03,     #  3 CAN Baud Rate:  500kbps  ##  0x01(1Mbps),  0x02(800kbps),  0x03(500kbps),  0x04(400kbps),  0x05(250kbps),  0x06(200kbps),  0x07(125kbps),  0x08(100kbps),  0x09(50kbps),  0x0a(20kbps),  0x0b(10kbps),   0x0c(5kbps)##
+    0x02,     #  4  Frame Type: Extended Frame  ##   0x01 standard frame,   0x02 extended frame ##
+    0x00,     #  5  Filter ID1
+    0x00,     #  6  Filter ID2
+    0x00,     #  7  Filter ID3
+    0x00,     #  8  Filter ID4
+    0x00,     #  9  Mask ID1
+    0x00,     #  10 Mask ID2
+    0x00,     #  11 Mask ID3
+    0x00,     #  12 Mask ID4
+    0x00,     #  13 CAN mode:  normal mode  ##   0x00 normal mode,   0x01 silent mode,   0x02 loopback mode,   0x03 loopback silent mode ##
+    0x00,     #  14 automatic resend:  automatic retransmission
+    0x00,     #  15 Spare
+    0x00,     #  16 Spare
+    0x00,     #  17 Spare
+    0x00,     #  18 Spare
+]
 
 
-def test_extended_frame():
-    """Test extended (29-bit) frame."""
-    print("\n" + "="*70)
-    print("TEST 2: Extended Frame (29-bit ID)")
-    print("="*70)
-    
-    ci = CANInterface(port='/dev/ttyUSB0', baudrate=2_000_000)
-    ci.serial_conn = mock_serial_interface()
-    
-    print("Sending CAN ID 0x12345678, command 0xC1, speed data [0x01, 0x02, 0x03, 0x04]")
-    ci.send_can_frame(0x12345678, bytes([0xC1, 0x01, 0x02, 0x03, 0x04]), extended=True)
-    
-    print("\nExpected: AA E5 78 56 34 12 C1 01 02 03 04")
-    print("  AA = header")
-    print("  E5 = type byte (0xC << 4 | 0x20 extended bit | 5 bytes)")
-    print("  78 56 34 12 = CAN ID 0x12345678 in little-endian (4 bytes)")
-    print("  C1 01 02 03 04 = command + payload")
 
+# Calculate checksum
+checksum = calculate_checksum(set_can_baudrate)
+set_can_baudrate.append(checksum)
+print(set_can_baudrate)
+set_can_baudrate = bytes(set_can_baudrate)
 
-def test_adapter_config():
-    """Test adapter configuration packet."""
-    print("\n" + "="*70)
-    print("TEST 3: Adapter Configuration (Set CAN Baud Rate)")
-    print("="*70)
-    
-    ci = CANInterface(port='/dev/ttyUSB0', baudrate=2_000_000)
-    ci.serial_conn = mock_serial_interface()
-    
-    print("Configuring adapter for 500 kbps, extended frames, normal mode")
-    ci.set_can_baudrate(rate_code=0x03, extended_frame=True, can_mode=0x00)
-    
-    print("\nExpected: AA 55 12 03 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 XX")
-    print("  AA 55 = Waveshare header for configuration")
-    print("  12 = variable protocol type")
-    print("  03 = 500 kbps baud rate")
-    print("  02 = extended frame type")
-    print("  [00 00 00 00] = filter IDs")
-    print("  [00 00 00 00] = mask IDs")
-    print("  00 = CAN mode (normal)")
-    print("  00 = auto-resend")
-    print("  [00 00 00 00 00] = spare bytes")
-    print("  XX = checksum")
+# Send command to set CAN baud rate
 
+num_set_baud = t.write(set_can_baudrate)
+print(f"Set CAN baud rate command sent, bytes written: {num_set_baud}")
 
-def test_brake_control():
-    """Test brake control command."""
-    print("\n" + "="*70)
-    print("TEST 4: Brake Control Command")
-    print("="*70)
-    
-    ci = CANInterface(port='/dev/ttyUSB0', baudrate=2_000_000)
-    ci.serial_conn = mock_serial_interface()
-    
-    print("Sending brake CLOSE on CAN ID 0x12 (extended frame)")
-    ci.send_can_frame(0x12, bytes([0xCE, 0x01]), extended=True)
-    
-    print("\nExpected: AA E2 12 00 00 00 CE 01")
-    print("  AA = header")
-    print("  E2 = type byte (0xC << 4 | 0x20 extended | 2 bytes)")
-    print("  12 00 00 00 = CAN ID 0x12 in little-endian (4 bytes)")
-    print("  CE = brake control command")
-    print("  01 = brake CLOSED")
-
-
-def test_all_motor_ids():
-    """Test frames for all rover motors."""
-    print("\n" + "="*70)
-    print("TEST 5: All Rover Motor IDs (Extended Frames)")
-    print("="*70)
-    
-    ci = CANInterface(port='/dev/ttyUSB0', baudrate=2_000_000)
-    ci.serial_conn = mock_serial_interface()
-    
-    motors = [
-        (0xFB, "Front Left"),
-        (0xFC, "Front Right"),
-        (0xFD, "Back Left"),
-        (0xFE, "Back Right"),
-    ]
-    
-    for motor_id, location in motors:
-        print(f"\n{location} (ID 0x{motor_id:02X}) - Speed 50 RPM:")
-        # 50 RPM * 100 = 5000 = 0x1388 (little-endian: 88 13 00 00)
-        speed_bytes = (5000).to_bytes(4, byteorder='little', signed=True)
-        ci.send_can_frame(motor_id, bytes([0xC1]) + speed_bytes, extended=True)
-
-
-if __name__ == '__main__':
-    print("\n" + "#"*70)
-    print("# CAN Frame Generation Test (No Hardware Required)")
-    print("#"*70)
-    
-    test_standard_frame()
-    test_extended_frame()
-    test_adapter_config()
-    test_brake_control()
-    test_all_motor_ids()
-    
-    print("\n" + "="*70)
-    print("All tests completed!")
-    print("="*70)
-    print("\nThese are the exact bytes that would be sent to /dev/ttyUSB0")
-    print("when the ROS nodes run with extended frames enabled.")
-    print("Compare with strace output to verify correctness.\n")
+time.sleep(1)
+print("send CAN ID:0x01234567,extended frame, data:0x11,0x22,0x33,0x44,0x55,0x66,0x77,0x88")
+send_can_id_data = bytes([
+    0xaa,     # 0  Packet header
+    0xe8,     # 1  0xc0 Tyep
+    # bit5(frame type 0- standard frame (frame ID 2 bytes), 1-extended frame (frame ID 4 bytes))
+    # bit4(frame format 0- data frame, 1 remote frame)
+    # Bit0~3 Frame data length (0~8)
+    0xfe,     # 2  Frame ID data 1    1~8 bit, high bytes at the front, low bytes at the back
+    0x00,     # 3  Frame ID data 2    1~8 bit, high bytes at the front, low bytes at the back
+    0x00,     # 4  Frame ID data 3    1~8 bit, high bytes at the front, low bytes at the back
+    0x00,     # 5  Frame ID data 4    9~16 bit, high bytes at the front, low bytes at the back
+    0xc1,     # 6  Frame data 1       CAN sends  data 1
+    0xe8,     # 7  Frame data 2       CAN sends  data 2
+    0x03,     # 8  Frame data 3       CAN sends  data 3
+    0x00,     # 9  Frame data 4       CAN sends  data 4
+    0x00,     # 10 Frame data 5       CAN sends  data 5
+    0x00,     # 11 Frame data 6       CAN sends  data 6
+    0x00,     # 12 Frame data 7       CAN sends  data 7
+    0x00,     # 13 Frame data 8       CAN sends  data 8
+    0x00,     # 14 Frame data 4       CAN sends  data 4
+])
+print(send_can_id_data)
+num = t.write(send_can_id_data)
+print(num)
+t.close()

@@ -38,6 +38,47 @@ class CANInterface:
         except serial.SerialException as e:
             print(f"✗ Failed to connect: {e}")
             return False
+
+    def set_can_baudrate(self, rate_code: int = 0x03, extended_frame: bool = True,
+                         can_mode: int = 0x00, auto_resend: int = 0x00):
+        """Send the Waveshare 'set CAN baud rate' configuration packet.
+
+        This command puts the adapter into variable-length protocol mode and
+        programs the on‑bus speed.  The ``rate_code`` is one of the values
+        listed in the Waveshare documentation (0x03 == 500 kbps).  The
+        remaining parameters mirror the example script provided by the
+        manufacturer.
+
+        The packet is automatically checksummed using :meth:`calculate_checksum`.
+        """
+        if not self.is_connected():
+            print("✗ Cannot set CAN baudrate: adapter not connected")
+            return False
+
+        # build the 19‑byte configuration message from the manufacturer demo
+        cmd = [
+            0xAA,  # header
+            0x55,  # second header / command code for configuration
+            0x12,  # type: set variable protocol and baud rate
+            rate_code,
+            0x02 if extended_frame else 0x01,  # frame type: extended or standard
+            0x00, 0x00, 0x00, 0x00,  # filter ID1–4
+            0x00, 0x00, 0x00, 0x00,  # mask ID1–4
+            can_mode,              # CAN mode (normal/silent/loopback)
+            auto_resend,           # automatic retransmission
+            0x00, 0x00, 0x00, 0x00, 0x00,  # spare bytes
+        ]
+        checksum = self.calculate_checksum(cmd)
+        cmd.append(checksum)
+        packet = bytes(cmd)
+        try:
+            self.serial_conn.write(packet)
+            self.serial_conn.flush()
+            print(f"✓ Configured CAN adapter (baud code=0x{rate_code:02X})")
+            return True
+        except serial.SerialException as e:
+            print(f"✗ Error configuring adapter: {e}")
+            return False
     
     def close_port(self):
         """Close the serial connection"""
@@ -135,27 +176,65 @@ class CANInterface:
 
     # ------------------------------------------------------------------
     # convenience helpers matching user example
-    def send_can_frame(self, can_id: int, data: bytes):
+    def send_can_frame(
+        self,
+        can_id: int,
+        data: bytes,
+        extended: bool = False,
+        add_end_flag: bool = False,
+    ):
         """
-        Build and send a CAN frame exactly like the standalone script used by
-        the user.  Combines the command byte and any payload into a single
-        ``data`` argument and prints the raw frame for debugging.
+        Build and send a CAN frame to the Waveshare USB‑CAN adapter.
+
+        The behaviour here mirrors the official Waveshare demo script that
+        actually works with our hardware.  In short the packet consists of a
+        single header byte ``0xAA`` followed by a type/control byte, the CAN
+        identifier (two bytes for a standard/11‑bit frame or four bytes for an
+        extended/29‑bit frame), and then the payload.  The adapter itself
+        handles any required checksum; simply appending an extra ``0x55`` at
+        the end (as the older "simple" protocol did) will confuse it when the
+        converter is running in the variable‑length mode we use.
 
         Args:
-            can_id: 11bit CAN identifier
-            data: bytes to transmit (first byte typically a command code,
-                  remaining bytes payload)
+            can_id: integer identifier; if ``extended`` is ``False`` this is
+                encoded in a 2‑byte little‑endian value, otherwise a
+                4‑byte little‑endian value is written.
+            data: payload bytes (first byte is typically a command code).
+            extended: whether to set the extended‑ID flag (bit 5 of the type
+                byte) and write a 4‑byte identifier.  ``False`` by default to
+                preserve existing behaviour, but the motors on the rover use
+                extended frames so callers should set this when appropriate.
+            add_end_flag: legacy option that appends ``0x55`` to the end of the
+                packet.  This is only necessary when the adapter is in the
+                fixed‑length protocol; the ROS2 bridge never uses it, so the
+                default is ``False``.
 
         Returns:
             Number of bytes written, or ``False`` on failure.
         """
-        # build type field: nibble high=0xC (standard frame), low=length
+        # build type byte: top nibble always 0xC (data frame), low nibble is
+        # length, and bit5 indicates extended vs standard ID.
         typ = (0xC << 4) | (len(data) & 0x0F)
-        frame = bytes([0xAA]) + bytes([typ])
-        frame += can_id.to_bytes(2, byteorder='little')
+        if extended:
+            typ |= 0x20  # set the extended‑frame bit
+
+        frame = bytearray([0xAA, typ])
+        # encode the identifier length based on frame type
+        if extended:
+            frame += can_id.to_bytes(4, byteorder='little')
+        else:
+            frame += can_id.to_bytes(2, byteorder='little')
+
         frame += data
-        frame += bytes([0x55])
-        print(f"Sent CAN Frame: {frame.hex().upper()}")
+
+        if add_end_flag:
+            # legacy behaviour used by the older fixed‑20‑byte protocol; the
+            # Waveshare demo script does *not* append this when sending CAN
+            # frames, and leaving it off is what allowed the motors to actually
+            # move.
+            frame += bytes([0x55])
+
+        print(f"Sent CAN Frame: {bytes(frame).hex().upper()}")
         if not self.is_connected():
             print("✗ Not connected to adapter")
             return False
@@ -165,24 +244,28 @@ class CANInterface:
             print(f"✗ Error sending: {e}")
             return False
 
-    def send_command(self, can_id, command, data_bytes=None, id_endian="little"):
+    def send_command(
+        self,
+        can_id,
+        command,
+        data_bytes=None,
+        extended: bool = False,
+        add_end_flag: bool = False,
+    ):
         """
-        Convenience wrapper for ``send_can_frame`` that accepts a separate
-        command byte and optional payload list.  This is the interface used by
-        the ROS nodes; the resulting frame is identical to the one produced by
-        ``send_can_frame`` when ``data`` is ``bytes([command]) + payload``.
+        Convenience wrapper for ``send_can_frame`` used by the ROS nodes.
 
-        Args:
-            can_id: CAN device ID
-            command: Command byte
-            data_bytes: List of data bytes (optional)
-            id_endian: Byte order for CAN ID ("little" or "big"); ignored here
+        The only behavioural difference is that ``command`` is provided as its
+        own argument and the remaining payload bytes are passed separately.
+        ``extended`` and ``add_end_flag`` are forwarded to ``send_can_frame``
+        so callers can choose the correct framing.
         """
-        # build a single-byte command + optional data payload
         if data_bytes is None:
             data_bytes = []
         payload = bytes([command]) + bytes(data_bytes)
-        return self.send_can_frame(can_id, payload)
+        return self.send_can_frame(
+            can_id, payload, extended=extended, add_end_flag=add_end_flag
+        )
     
     # ===== RECEIVING MESSAGES =====
     

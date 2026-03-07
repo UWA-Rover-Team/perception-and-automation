@@ -56,6 +56,10 @@ class ManipCANOutNode(Node):
         self.declare_parameter('update_rate', 20.0)  # Hz
         self.update_rate = float(self.get_parameter('update_rate').value)
 
+        # should we send extended 29‑bit frames?
+        self.declare_parameter('use_extended_ids', False)
+        self.use_extended_ids = bool(self.get_parameter('use_extended_ids').value)
+
         # motor CAN IDs may be remapped via parameters; defaults chosen
         # for a simple four‑joint arm.
         self.base_can_id = int(self.declare_parameter('base_can_id', 0x10).value)
@@ -162,6 +166,7 @@ class ManipCANOutNode(Node):
         vel_msg.command = CMD_SET_SPEED
         vel_msg.payload = self._encode_velocity(velocity)
         vel_msg.timeout_ms = -1
+        vel_msg.extended = self.use_extended_ids
         self.can_tx_pub.publish(vel_msg)
         self.get_logger().debug(f'Joint {joint_name} velocity {velocity}')
 
@@ -184,6 +189,7 @@ class ManipCANOutNode(Node):
         zero_msg.command = CMD_SET_SPEED
         zero_msg.payload = self._encode_velocity(0)
         zero_msg.timeout_ms = -1
+        zero_msg.extended = self.use_extended_ids
         self.can_tx_pub.publish(zero_msg)
 
         brake_msg = CANMessage()
@@ -191,6 +197,8 @@ class ManipCANOutNode(Node):
         brake_msg.command = CMD_BRAKE_CONTROL
         brake_msg.payload = [BRAKE_CLOSED]
         brake_msg.timeout_ms = -1
+        brake_msg.extended = self.use_extended_ids
+        self.can_tx_pub.publish(brake_msg)
         self.can_tx_pub.publish(brake_msg)
 
     def _publish_open_and_zero(self, motor_id: int) -> None:
@@ -199,6 +207,7 @@ class ManipCANOutNode(Node):
         brake_msg.command = CMD_BRAKE_CONTROL
         brake_msg.payload = [BRAKE_OPEN]
         brake_msg.timeout_ms = -1
+        brake_msg.extended = self.use_extended_ids
         self.can_tx_pub.publish(brake_msg)
 
         zero_msg = CANMessage()
@@ -206,6 +215,7 @@ class ManipCANOutNode(Node):
         zero_msg.command = CMD_SET_SPEED
         zero_msg.payload = self._encode_velocity(0)
         zero_msg.timeout_ms = -1
+        zero_msg.extended = self.use_extended_ids
         self.can_tx_pub.publish(zero_msg)
 
 

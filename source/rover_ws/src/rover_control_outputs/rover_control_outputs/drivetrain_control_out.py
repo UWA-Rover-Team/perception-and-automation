@@ -32,12 +32,14 @@ class Motor:
 		self.motor_id = int(motor_id)
 		self.location = location
 
-	def make_speed_message(self, rpm: float) -> CANMessage:
+def make_speed_message(self, rpm: float, extended: bool = False) -> CANMessage:
 		"""Create a CANMessage to set motor speed to `rpm`.
-
+	
 		The protocol expects the value scaled by 100 (matching the user’s
 		standalone joystick script) and encoded as a 4-byte little-endian
-		signed integer.
+		signed integer.  ``extended`` controls whether the resulting message
+		is flagged as an extended (29‑bit) frame; the CAN ID itself is always
+		a simple integer, the wire format is handled by the bridge node.
 		"""
 		# apply same scaling used in the reference script
 		speed_int = int(rpm * 100)
@@ -48,6 +50,7 @@ class Motor:
 		msg.command = CMD_SET_SPEED
 		msg.payload = list(speed_bytes)
 		msg.timeout_ms = -1
+		msg.extended = extended
 		return msg
 
 
@@ -58,6 +61,13 @@ class DrivetrainCANOutNode(Node):
 		# parameters
 		self.declare_parameter('max_rpm', DEFAULT_MAX_RPM)
 		self.max_rpm = float(self.get_parameter('max_rpm').value)
+
+		# whether to mark outgoing CAN frames as extended (29‑bit) IDs
+		# some motor controllers only listen on extended frames; the demo
+		# Waveshare script used extended messages, which is why the rover
+		# wasn't moving with the previous implementation.
+		self.declare_parameter('use_extended_ids', False)
+		self.use_extended_ids = bool(self.get_parameter('use_extended_ids').value)
 
 		# Motor layout - update IDs to match your hardware############################################## MATCH TO PROPER CAN IDS
 		self.motors = [
@@ -115,7 +125,7 @@ class DrivetrainCANOutNode(Node):
 			tgt = mapping.get(m.location, 0.0)
 			# clamp and publish immediately
 			clamped = max(-self.max_rpm, min(self.max_rpm, float(tgt)))
-			can_msg = m.make_speed_message(clamped)
+			can_msg = m.make_speed_message(clamped, extended=self.use_extended_ids)
 			self.can_tx_pub.publish(can_msg)
 
 		# ramping removed; immediate publish on command

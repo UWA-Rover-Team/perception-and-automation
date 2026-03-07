@@ -62,7 +62,7 @@ send_can_id_data = bytes([
     0xfe,     # 2  Frame ID data 1    1~8 bit, high bytes at the front, low bytes at the back
     0x00,     # 3  Frame ID data 2    1~8 bit, high bytes at the front, low bytes at the back
     0xc1,     # 4  Frame ID data 3    1~8 bit, high bytes at the front, low bytes at the back
-    0x00,     # 5  Frame ID data 4    9~16 bit, high bytes at the front, low bytes at the back
+    0xe8,     # 5  Frame ID data 4    9~16 bit, high bytes at the front, low bytes at the back
     0x00,     # 6  Frame data 1       CAN sends  data 1
     0x00,     # 7  Frame data 2       CAN sends  data 2
     0x00,     # 8  Frame data 3       CAN sends  data 3

@@ -57,7 +57,9 @@ class ManipCANOutNode(Node):
         self.update_rate = float(self.get_parameter('update_rate').value)
 
         # should we send extended 29‑bit frames?
-        self.declare_parameter('use_extended_ids', False)
+        # the working demo uses extended frames (0xC5 type byte), so this
+        # defaults to True now
+        self.declare_parameter('use_extended_ids', True)
         self.use_extended_ids = bool(self.get_parameter('use_extended_ids').value)
 
         # motor CAN IDs may be remapped via parameters; defaults chosen

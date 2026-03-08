@@ -8,7 +8,7 @@ t = serial.Serial("/dev/ttyUSB0", 2000000)
 print(t.portstr)
 
 
-time.sleep(10)
+time.sleep(3)
 
 
 def calculate_checksum(data):

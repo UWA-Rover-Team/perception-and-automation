@@ -17,7 +17,7 @@ def generate_launch_description():
 
     declare_can_baud = DeclareLaunchArgument(
         'CAN_BAUD_RATE', 
-        default_value='115200',
+        default_value='2000000',
         description='Baud rate for CAN interface'
     )
 

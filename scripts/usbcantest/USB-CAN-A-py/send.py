@@ -59,7 +59,7 @@ send_can_id_data = bytes([
     # bit5(frame type 0- standard frame (frame ID 2 bytes), 1-extended frame (frame ID 4 bytes))
     # bit4(frame format 0- data frame, 1 remote frame)
     # Bit0~3 Frame data length (0~8)
-    0xfe,     # 2  Frame ID data 1    1~8 bit, high bytes at the front, low bytes at the back
+    0xfb,     # 2  Frame ID data 1    1~8 bit, high bytes at the front, low bytes at the back
     0x00,     # 3  Frame ID data 2    1~8 bit, high bytes at the front, low bytes at the back
     0xc1,     # 4  Frame ID data 3    1~8 bit, high bytes at the front, low bytes at the back
     0xe8,     # 5  Frame ID data 4    9~16 bit, high bytes at the front, low bytes at the back

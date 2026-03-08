@@ -66,6 +66,14 @@ def generate_launch_description():
         emulate_tty=True
     )
 
+    display_node = Node(
+        package='urt_base_master',
+        executable='display_node',
+        name='display_node',
+        output='screen',
+        emulate_tty=True
+    )
+
     return LaunchDescription([
         health_monitor_node,
         xd3_joy_node,
@@ -73,4 +81,5 @@ def generate_launch_description():
         drivetrain_control_node,
         science_control_node,
         manipulator_control_node,
+        display_node,
     ])

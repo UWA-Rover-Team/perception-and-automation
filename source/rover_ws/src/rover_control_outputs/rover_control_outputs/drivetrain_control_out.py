@@ -23,6 +23,7 @@ CMD_SET_SPEED = 0xC1
 
 # Defaults (tunable via parameters)
 DEFAULT_MAX_RPM = 50.0
+DEFAULT_RAMP_RATE = 10.0  # RPM/s
 
 
 class Motor:
@@ -31,6 +32,8 @@ class Motor:
 	def __init__(self, motor_id: int, location: str = ""):
 		self.motor_id = int(motor_id)
 		self.location = location
+		self.current_rpm = 0.0
+		self.target_rpm = 0.0
 
 	def make_speed_message(self, rpm: float, extended: bool = False) -> CANMessage:
 		"""Create a CANMessage to set motor speed to `rpm`.
@@ -60,6 +63,9 @@ class DrivetrainCANOutNode(Node):
 		self.declare_parameter('max_rpm', DEFAULT_MAX_RPM)
 		self.max_rpm = float(self.get_parameter('max_rpm').value)
 
+		self.declare_parameter('ramp_rate', DEFAULT_RAMP_RATE)
+		self.ramp_rate = float(self.get_parameter('ramp_rate').value)
+
 		# whether to mark outgoing CAN frames as extended (29‑bit) IDs
 		# the working demo uses extended frames (0xC5 type byte), so this
 		# defaults to True now
@@ -82,28 +88,33 @@ class DrivetrainCANOutNode(Node):
 		self.drivetrain_sub = self.create_subscription(DrivetrainCmd, 'drivetrain_cmd', self.drivetrain_cmd_callback, 10)
 		self.comms_lost_sub = self.create_subscription(Bool, 'comms_lost_signal', self.comms_lost_callback, 10)
 
+		# Timer for ramping updates (50Hz)
+		self.update_timer = self.create_timer(0.02, self.update_speeds_callback)
+		self.last_update_time = self.get_clock().now()
+
 		# State
 		self.comms_lost = False
 
-		self.get_logger().info(f'Drivetrain CAN Out initialized (max_rpm={self.max_rpm})')
+		self.get_logger().info(f'Drivetrain CAN Out initialized (max_rpm={self.max_rpm}, ramp_rate={self.ramp_rate} RPM/s)')
 
 	def comms_lost_callback(self, msg: Bool):
-		"""SAFETY CRITICAL: Stop all motors when comms are lost by publishing zero speeds."""
+		"""SAFETY CRITICAL: Ramp all motors to zero speed when comms are lost."""
 		self.comms_lost = msg.data
 		if self.comms_lost:
-			self.get_logger().error('COMMS LOST - stopping all motors immediately')
+			self.get_logger().error('COMMS LOST - ramping all motors to zero')
 			for m in self.motors:
-				can_msg = m.make_speed_message(0.0)
-				self.can_tx_pub.publish(can_msg)
+				m.target_rpm = 0.0
 		else:
 			self.get_logger().info('Comms restored - drivetrain resuming normal operation')
 
 	def drivetrain_cmd_callback(self, msg: DrivetrainCmd):
-		"""Convert incoming DrivetrainCmd to immediate RPM CAN messages.
+		"""Convert incoming DrivetrainCmd to target RPMs for ramping.
 
-		This removes ramping: commands are clamped to `max_rpm` and sent
-		immediately as CAN set-speed frames.
+		Commands are clamped to `max_rpm` and set as target speeds for gradual ramping.
 		"""
+		if self.comms_lost:
+			return  # Ignore commands when comms are lost
+
 		linear = max(-0.7, min(0.7, msg.linear)) / 0.7
 		angular = max(-0.4, min(0.4, msg.angular)) / 0.4
 		speed_factor = float(msg.speed_factor) if hasattr(msg, 'speed_factor') else 1.0
@@ -120,12 +131,30 @@ class DrivetrainCANOutNode(Node):
 
 		for m in self.motors:
 			tgt = mapping.get(m.location, 0.0)
-			# clamp and publish immediately
-			clamped = max(-self.max_rpm, min(self.max_rpm, float(tgt)))
-			can_msg = m.make_speed_message(clamped, extended=self.use_extended_ids)
-			self.can_tx_pub.publish(can_msg)
+			# clamp and set as target
+			m.target_rpm = max(-self.max_rpm, min(self.max_rpm, float(tgt)))
 
-		# ramping removed; immediate publish on command
+	def update_speeds_callback(self):
+		"""Update motor speeds by ramping towards targets and publish CAN messages."""
+		now = self.get_clock().now()
+		dt = (now - self.last_update_time).nanoseconds / 1e9  # seconds
+		self.last_update_time = now
+
+		for m in self.motors:
+			if abs(m.current_rpm - m.target_rpm) > 0.01:  # small threshold to avoid jitter
+				direction = 1.0 if m.target_rpm > m.current_rpm else -1.0
+				delta = direction * self.ramp_rate * dt
+				new_rpm = m.current_rpm + delta
+
+				# Clamp to target
+				if (direction > 0 and new_rpm > m.target_rpm) or (direction < 0 and new_rpm < m.target_rpm):
+					new_rpm = m.target_rpm
+
+				m.current_rpm = new_rpm
+
+			# Always publish current speed
+			can_msg = m.make_speed_message(m.current_rpm, extended=self.use_extended_ids)
+			self.can_tx_pub.publish(can_msg)
 
 
 def main(args=None):

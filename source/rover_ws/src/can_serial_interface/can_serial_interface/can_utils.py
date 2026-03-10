@@ -97,8 +97,6 @@ class CANInterface:
         # demo script always ends packet with 0x55
         frame.append(0x55)
 
-        print("TX:", " ".join(f"{b:02X}" for b in frame))
-
         try:
 
             self.serial_conn.write(frame)

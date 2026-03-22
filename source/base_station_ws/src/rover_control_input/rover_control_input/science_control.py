@@ -51,9 +51,12 @@ class ScienceControlNode(Node):
 
         # GUI variables
         self.drill_direction = 0  # -1 reverse, 0 stop, 1 forward
-        self.servo_position = 0  # 0 top, 1 mid, 2 bot
+        self.servo_position = 1  # 0 top, 1 mid, 2 bot
         self.heater_on = False
         self.z_axis_position = 0.0
+
+        # Periodically re-send current command so latched selections keep being applied
+        self.cmd_timer = self.create_timer(1.0, self.publish_cmd)
 
         self.get_logger().info('Science Control Node initialized')
 
@@ -71,6 +74,8 @@ class ScienceControlNode(Node):
 
         # Set active flag
         self.active = (msg.active_subsystem == self.SUBSYSTEM_ID)
+        if self.active:
+            self.publish_cmd()
 
     def comms_lost_callback(self, msg: Bool):
         """
@@ -78,7 +83,7 @@ class ScienceControlNode(Node):
         """
         self.comms_lost = msg.data
         if self.comms_lost:
-            self.get_logger().critical(
+            self.get_logger().warning(
                 'COMMS LOST DETECTED: Science subsystem will enter safe state'
             )
             self.active = False
@@ -100,29 +105,58 @@ def create_gui(node):
     root = tk.Tk()
     root.title("Science Control")
 
+    # Button style helpers
+    default_btn_bg = root.cget("bg")
+    active_bg = "#6fbf73"
+
+    def set_button_active(btn, active):
+        btn.config(bg=active_bg if active else default_btn_bg)
+
     # Drill control
     drill_frame = ttk.LabelFrame(root, text="Drill")
     drill_frame.pack(pady=10, padx=10, fill="x")
 
+    drill_btns = {}
+
+    def update_drill_buttons():
+        for direction, btn in drill_btns.items():
+            set_button_active(btn, node.drill_direction == direction)
+
     def set_drill(direction):
         node.drill_direction = direction
+        update_drill_buttons()
         node.publish_cmd()
 
-    ttk.Button(drill_frame, text="Reverse", command=lambda: set_drill(-1)).pack(side=tk.LEFT, padx=5)
-    ttk.Button(drill_frame, text="Stop", command=lambda: set_drill(0)).pack(side=tk.LEFT, padx=5)
-    ttk.Button(drill_frame, text="Forward", command=lambda: set_drill(1)).pack(side=tk.LEFT, padx=5)
+    drill_btns[-1] = tk.Button(drill_frame, text="Reverse", command=lambda: set_drill(-1))
+    drill_btns[-1].pack(side=tk.LEFT, padx=5)
+    drill_btns[0] = tk.Button(drill_frame, text="Stop", command=lambda: set_drill(0))
+    drill_btns[0].pack(side=tk.LEFT, padx=5)
+    drill_btns[1] = tk.Button(drill_frame, text="Forward", command=lambda: set_drill(1))
+    drill_btns[1].pack(side=tk.LEFT, padx=5)
+    update_drill_buttons()
 
     # Servo control
     servo_frame = ttk.LabelFrame(root, text="Servo Position")
     servo_frame.pack(pady=10, padx=10, fill="x")
 
+    servo_btns = {}
+
+    def update_servo_buttons():
+        for pos, btn in servo_btns.items():
+            set_button_active(btn, node.servo_position == pos)
+
     def set_servo(pos):
         node.servo_position = pos
+        update_servo_buttons()
         node.publish_cmd()
 
-    ttk.Button(servo_frame, text="Top", command=lambda: set_servo(0)).pack(side=tk.LEFT, padx=5)
-    ttk.Button(servo_frame, text="Mid", command=lambda: set_servo(1)).pack(side=tk.LEFT, padx=5)
-    ttk.Button(servo_frame, text="Bot", command=lambda: set_servo(2)).pack(side=tk.LEFT, padx=5)
+    servo_btns[0] = tk.Button(servo_frame, text="Top", command=lambda: set_servo(0))
+    servo_btns[0].pack(side=tk.LEFT, padx=5)
+    servo_btns[1] = tk.Button(servo_frame, text="Mid", command=lambda: set_servo(1))
+    servo_btns[1].pack(side=tk.LEFT, padx=5)
+    servo_btns[2] = tk.Button(servo_frame, text="Bot", command=lambda: set_servo(2))
+    servo_btns[2].pack(side=tk.LEFT, padx=5)
+    update_servo_buttons()
 
     # Heater control
     heater_frame = ttk.LabelFrame(root, text="Heater")
@@ -131,21 +165,24 @@ def create_gui(node):
     def toggle_heater():
         node.heater_on = not node.heater_on
         heater_btn.config(text="On" if node.heater_on else "Off")
+        set_button_active(heater_btn, node.heater_on)
         node.publish_cmd()
 
-    heater_btn = ttk.Button(heater_frame, text="Off", command=toggle_heater)
+    heater_btn = tk.Button(heater_frame, text="Off", command=toggle_heater, width=10)
     heater_btn.pack(pady=5)
+    set_button_active(heater_btn, node.heater_on)
 
-    # Z-axis slider
+    # Z-axis slider (vertical)
     z_frame = ttk.LabelFrame(root, text="Z-Axis Position")
-    z_frame.pack(pady=10, padx=10, fill="x")
+    z_frame.pack(pady=10, padx=10, fill="y")
 
     def set_z(val):
         node.z_axis_position = float(val)
         node.publish_cmd()
 
-    z_slider = ttk.Scale(z_frame, from_=0.0, to=1.0, orient=tk.HORIZONTAL, command=set_z)
-    z_slider.pack(fill="x", padx=5, pady=5)
+    z_slider = ttk.Scale(z_frame, from_=1.0, to=0.0, orient=tk.VERTICAL, command=set_z, length=200)
+    z_slider.set(node.z_axis_position)
+    z_slider.pack(padx=15, pady=5)
 
     root.mainloop()
 

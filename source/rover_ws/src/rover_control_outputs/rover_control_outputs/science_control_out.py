@@ -21,13 +21,19 @@ class ScienceControlOutNode(Node):
         self.comms_lost_sub = self.create_subscription(Bool, 'comms_lost_signal', self.comms_lost_callback, 10)
 
         self.comms_lost = False
+        self.z_homed = False  # Track if Z-axis has been homed
 
     def comms_lost_callback(self, msg: Bool):
         self.comms_lost = msg.data
         if self.comms_lost:
             self.get_logger().error('COMMS LOST - stopping science operations')
-            # Send stop commands
-            self._send_gcode('M84')  # Disable motors or something
+            # Stop drill motor
+            self._send_pwm({'chip_name': 'gpiochip0', 'line_offset': 24, 'duty': 0, 'frequency': 50})
+            # Turn off heater
+            self._send_gcode('M140 S0')
+            # Stop servos (set to neutral or off)
+            self._send_pwm({'chip_name': 'gpiochip0', 'line_offset': 25, 'duty': 0, 'frequency': 50})
+            self._send_pwm({'chip_name': 'gpiochip0', 'line_offset': 27, 'duty': 0, 'frequency': 50})
         else:
             self.get_logger().info('Comms restored - science resuming')
 
@@ -35,24 +41,30 @@ class ScienceControlOutNode(Node):
         if self.comms_lost:
             return
 
-        # Drill control - assume PWM for drill motor
+        # Drill control - PWM for drill motor
         if msg.drill_direction != 0:
             duty = 0.5 if msg.drill_direction > 0 else -0.5  # Example duty cycle
             self._send_pwm({'chip_name': 'gpiochip0', 'line_offset': 24, 'duty': duty, 'frequency': 50})
         else:
             self._send_pwm({'chip_name': 'gpiochip0', 'line_offset': 24, 'duty': 0, 'frequency': 50})
 
-        # Servo position - assume PWM for servo
-        positions = [0.1, 0.5, 0.9]  # top, mid, bot
-        duty = positions[msg.servo_position]
-        self._send_pwm({'chip_name': 'gpiochip0', 'line_offset': 25, 'duty': duty, 'frequency': 50})
+        # Servo position - PWM for two mirrored servos (0 to 2 range)
+        servo1_duty = [0.0, 1.0, 2.0][msg.servo_position]  # Top:0, Mid:1, Bot:2
+        servo2_duty = [2.0, 1.0, 0.0][msg.servo_position]  # Mirrored: Top:2, Mid:1, Bot:0
+        self._send_pwm({'chip_name': 'gpiochip0', 'line_offset': 25, 'duty': servo1_duty, 'frequency': 50})
+        self._send_pwm({'chip_name': 'gpiochip0', 'line_offset': 27, 'duty': servo2_duty, 'frequency': 50})  # Assuming pin 27 for second servo
 
-        # Heater on/off - assume PWM
-        duty = 1.0 if msg.heater_on else 0.0
-        self._send_pwm({'chip_name': 'gpiochip0', 'line_offset': 26, 'duty': duty, 'frequency': 50})
+        # Heater on/off - G-code for Klipper heat bed
+        if msg.heater_on:
+            self._send_gcode('M140 S150')  # Set bed temperature to 150°C
+        else:
+            self._send_gcode('M140 S0')    # Turn off bed heater
 
-        # Z-axis - G-code
-        z_pos = msg.z_axis_position * 100  # Assume 0-100 mm
+        # Z-axis - Home first if not homed, then move (0 to 230 mm)
+        z_pos = msg.z_axis_position * 230
+        if not self.z_homed:
+            self._send_gcode('G28 Z')  # Home Z-axis
+            self.z_homed = True
         self._send_gcode(f'G0 Z{z_pos}')
 
     def _send_gcode(self, script: str):

@@ -74,6 +74,14 @@ def generate_launch_description():
         emulate_tty=True
     )
 
+    js_guide_node = Node( 
+        package='rover_control_input',
+        executable='joystick_guide',
+        name='joystick_guide',
+        output='screen',
+        emulate_tty=True
+    )
+
     return LaunchDescription([
         health_monitor_node,
         xd3_joy_node,
@@ -82,4 +90,5 @@ def generate_launch_description():
         science_control_node,
         manipulator_control_node,
         display_node,
+        js_guide_node
     ])

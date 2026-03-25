@@ -1,15 +1,15 @@
-#!/usr/bin/env python3
+ #!/usr/bin/env python3
 """
-Drivetrain RS485 output node
+ Drivetrain RS485 output node
 
-Subscribes to velocity commands and sends speed control commands to motors via RS485.
+ Subscribes to velocity commands and sends speed control commands to motors via RS485 service.
 
-Features:
-- Motor objects with id, location and current/target speed
-- Ramping to target speed with configurable ramp rate (RPM/s)
-- Global max RPM cap (default 50 RPM)
-- Comms loss safety: sends 0 RPM when communication is lost
-- Direct RS485 interface (no intermediate ROS2 node)
+ Features:
+ - Motor objects with id, location and current/target speed
+ - Ramping to target speed with configurable ramp rate (RPM/s)
+ - Global max RPM cap (default 50 RPM)
+ - Comms loss safety: sends 0 RPM when communication is lost
+ - Uses central RS485 service (allows multiple subsystems to share the bus)
 """
 
 import time
@@ -18,8 +18,7 @@ import rclpy
 from rclpy.node import Node
 from std_msgs.msg import Bool
 from rover_utils_interfaces.msg import DrivetrainCmd
-
-from rs485_serial_interface.rs485_interface import RS485Interface
+from rover_utils_interfaces.srv import RS485Response
 
 
 # RS485 commands
@@ -64,12 +63,6 @@ class DrivetrainRS485OutNode(Node):
         self.declare_parameter('ramp_rate', DEFAULT_RAMP_RATE)
         self.ramp_rate = float(self.get_parameter('ramp_rate').value)
 
-        self.declare_parameter('rs485_port', DEFAULT_RS485_PORT)
-        self.rs485_port = self.get_parameter('rs485_port').value
-
-        self.declare_parameter('rs485_baud', DEFAULT_RS485_BAUD)
-        self.rs485_baud = self.get_parameter('rs485_baud').value
-
         self.declare_parameter('accel_rpm_per_s', 0.0)
         self.accel_rpm_per_s = float(self.get_parameter('accel_rpm_per_s').value)
 
@@ -84,14 +77,14 @@ class DrivetrainRS485OutNode(Node):
             Motor(104, 'rear_right'),
         ]
 
-        # Initialize RS485 interface
-        self.rs485 = RS485Interface(port=self.rs485_port, baudrate=self.rs485_baud, timeout=0.0)
+        # Create RS485 service clients
+        self.rs485_client = self.create_client(RS485Response, 'rs485/send_request')
 
-        if not self.rs485.open_port():
-            self.get_logger().error(f"Failed to open RS485 port: {self.rs485_port}")
-            raise RuntimeError("RS485 port initialization failed")
-
-        self.rs485.clear_input_buffer()
+        # Wait for service to be available
+        while not self.rs485_client.wait_for_service(timeout_sec=1.0):
+            self.get_logger().info('Waiting for RS485 service...')
+            if not rclpy.ok():
+                raise RuntimeError("RS485 service not available")
 
         # Subscribers
         self.drivetrain_sub = self.create_subscription(
@@ -110,7 +103,7 @@ class DrivetrainRS485OutNode(Node):
 
         self.get_logger().info(
             f'Drivetrain RS485 Out initialized (max_rpm={self.max_rpm}, '
-            f'ramp_rate={self.ramp_rate} RPM/s, port={self.rs485_port})'
+            f'ramp_rate={self.ramp_rate} RPM/s)'
         )
 
     def comms_lost_callback(self, msg: Bool):
@@ -173,37 +166,37 @@ class DrivetrainRS485OutNode(Node):
 
             # Send speed command via RS485
             payload = m.make_speed_payload(m.current_rpm, self.accel_rpm_per_s)
-            response = self.rs485.request(
-                address=m.motor_id,
-                command=CMD_SPEED_CONTROL,
-                payload=payload,
-                timeout=self.speed_read_timeout,
-                retries=0,
-            )
+            # Send via RS485 service
+            request = RS485Response.Request()
+            request.address = m.motor_id
+            request.command = CMD_SPEED_CONTROL
+            request.payload = list(payload)
+            request.timeout_sec = self.speed_read_timeout
+            request.retries = 0
 
-            if response is None:
-                self.get_logger().debug(
-                    f"Motor {m.motor_id} ({m.location}) - no response for speed command"
-                )
+            future = self.rs485_client.call_async(request)
+            # Note: We don't wait for response here to avoid blocking
+            # The service handles the actual communication
+
+            self.get_logger().debug(
+                f"Sent speed command to motor {m.motor_id} ({m.location}): {m.current_rpm:.1f} RPM"
+            )
 
     def destroy_node(self):
         """Cleanup on shutdown."""
         # Stop all motors
         for m in self.motors:
             payload = m.make_speed_payload(0.0, self.accel_rpm_per_s)
-            self.rs485.send_command(address=m.motor_id, command=CMD_SPEED_CONTROL, payload=payload)
+            # Send stop command via service
+            request = RS485Response.Request()
+            request.address = m.motor_id
+            request.command = CMD_SPEED_CONTROL
+            request.payload = list(payload)
+            request.timeout_sec = 0.1
+            request.retries = 0
+            self.rs485_client.call_async(request)
 
         time.sleep(0.05)
-
-        # Disable outputs
-        for m in self.motors:
-            self.rs485.send_command(address=m.motor_id, command=CMD_DISABLE_OUTPUT)
-
-        # Drain any pending responses
-        self.rs485.drain_input(timeout=0.0, max_frames=200)
-
-        if self.rs485.is_connected():
-            self.rs485.close_port()
 
         super().destroy_node()
 

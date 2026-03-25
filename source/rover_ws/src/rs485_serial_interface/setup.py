@@ -27,6 +27,7 @@ setup(
     entry_points={
         'console_scripts': [
             'drivetrain_rs485_out=rs485_serial_interface.drivetrain_control_out:main',
+               'rs485_service=rs485_serial_interface.rs485_service_node:main',
         ],
     },
 )

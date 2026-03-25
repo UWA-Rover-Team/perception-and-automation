@@ -14,6 +14,8 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/CANMessage.msg"
   "msg/ManipCmd.msg"
   "msg/ScienceCmd.msg"
+  "srv/RS485Command.srv"
+  "srv/RS485Response.srv"
   DEPENDENCIES sensor_msgs std_msgs geometry_msgs
 )
 

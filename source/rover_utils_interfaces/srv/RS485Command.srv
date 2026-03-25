@@ -1,0 +1,7 @@
+uint8 address
+uint8 command
+uint8[] payload
+---
+bool success
+string message
+uint8 sequence

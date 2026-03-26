@@ -12,9 +12,7 @@ from geometry_msgs.msg import Twist
 from std_msgs.msg import Bool
 from rover_utils_interfaces.msg import SubsystemSelectState, DrivetrainCmd
 
-
 class DrivetrainControlNode(Node):
-
     SUBSYSTEM_ID = 0  # DRIVETRAIN
 
     # Mode constants
@@ -73,7 +71,6 @@ class DrivetrainControlNode(Node):
 
 
     def subsystem_callback(self, msg: SubsystemSelectState):
-    
         # Only process if drivetrain is active
         if msg.active_subsystem != self.SUBSYSTEM_ID:
             self.is_drivetrain_active = False

@@ -23,7 +23,7 @@ CMD_SET_SPEED = 0xC1
 
 # Defaults (tunable via parameters)
 DEFAULT_MAX_RPM = 50.0
-DEFAULT_RAMP_RATE = 10.0  # RPM/s
+DEFAULT_RAMP_RATE = 20.0  # RPM/s
 
 
 class Motor:

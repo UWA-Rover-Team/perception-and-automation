@@ -29,7 +29,7 @@ CMD_READ_STATUS = 0x0B
 # Defaults (tunable via parameters)
 DEFAULT_MAX_RPM = 50.0
 DEFAULT_RAMP_RATE = 10.0  # RPM/s
-DEFAULT_RS485_PORT = "/dev/ttyUSB0"
+DEFAULT_RS485_PORT = "/dev/ttyACM0"
 DEFAULT_RS485_BAUD = 115200
 
 

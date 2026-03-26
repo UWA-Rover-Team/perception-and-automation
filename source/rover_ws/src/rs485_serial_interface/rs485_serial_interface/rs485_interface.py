@@ -25,7 +25,7 @@ class RS485Interface:
     REQUEST_HEADER = 0xAE
     RESPONSE_HEADER = 0xAC
 
-    def __init__(self, port: str = "COM4", baudrate: int = 115200, timeout: float = 0.0):
+    def __init__(self, port: str = "/dev/ttyACM0", baudrate: int = 115200, timeout: float = 0.0):
         self.port = port
         self.baudrate = baudrate
         self.timeout = timeout

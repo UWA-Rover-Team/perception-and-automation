@@ -30,7 +30,7 @@ CMD_READ_STATUS = 0x0B
 # Defaults (tunable via parameters)
 DEFAULT_MAX_RPM = 50.0
 DEFAULT_RAMP_RATE = 10.0  # RPM/s
-DEFAULT_RS485_PORT = "/dev/ttyUSB0"
+DEFAULT_RS485_PORT = "/dev/ttyACM0"
 DEFAULT_RS485_BAUD = 115200
 
 
@@ -135,7 +135,7 @@ class DrivetrainRS485OutNode(Node):
         angular = max(-0.4, min(0.4, msg.angular)) / 0.4
         speed_factor = float(msg.speed_factor) if hasattr(msg, 'speed_factor') else 1.0
 
-        left_command = (linear - angular) * self.max_rpm * speed_factor
+        left_command = -((linear - angular) * self.max_rpm * speed_factor)
         right_command = (linear + angular) * self.max_rpm * speed_factor
 
         mapping = {

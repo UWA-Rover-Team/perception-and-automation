@@ -78,10 +78,10 @@ class DrivetrainRS485OutNode(Node):
 
         # Motor layout - update IDs to match your hardware
         self.motors = [
-            Motor(103, 'front_left'),
-            Motor(102, 'rear_left'),
+            Motor(102, 'front_left'),
+            Motor(104, 'rear_left'),
             Motor(101, 'front_right'),
-            Motor(104, 'rear_right'),
+            Motor(103, 'rear_right'),
         ]
 
         # Initialize RS485 interface
